@@ -800,5 +800,27 @@
     "confidence_pre": null,
     "error_tag": "概念不理解",
     "self_summary": ""
+  },
+  {
+    "theme_id": "sansou-kouryu",
+    "theme": "三相交流",
+    "subject": "理論",
+    "date": "2026-12-02",
+    "result": "risky",
+    "attempt": 3,
+    "next_review": "done",
+    "memo": "4.1カード: Y/Δと言われ電源側か負荷側か分からず。線の量は電源と負荷で共通という像も無かった（概念不理解寄り）",
+    "patch": "",
+    "L1": "VEC",
+    "L2": "CALC",
+    "phase": "A",
+    "ease_factor": 2.4,
+    "interval_days": 17,
+    "fsrs_stability": 17.1393,
+    "fsrs_difficulty": 5.6702,
+    "recall_test_due": null,
+    "confidence_pre": null,
+    "error_tag": "条件読み違い",
+    "self_summary": ""
   }
 ]
