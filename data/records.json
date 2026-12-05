@@ -822,5 +822,27 @@
     "confidence_pre": null,
     "error_tag": "条件読み違い",
     "self_summary": ""
+  },
+  {
+    "theme_id": "henatsuki-tanraku-kansan",
+    "theme": "変圧器を挟んだ短絡電流（変圧比・インピーダンス換算）",
+    "subject": "電力",
+    "date": "2026-12-05",
+    "result": "ng",
+    "attempt": 1,
+    "next_review": "SR1",
+    "memo": "H2問24(電力42)。I1=3175Aまで自力、変圧比で換算するか判断できず解答を見た。換算のa²を巻線抵抗の違いと考え、「容量一定で電圧↓なら電流↓」と覚えていた",
+    "patch": "変圧器を越えて変わらないのは容量(VA)だけ。低圧側へはV÷a・I×a・Z÷a²。短絡電流を出したら低圧側の電流が大きいか検算する(weak_points DE-01)",
+    "L1": "",
+    "L2": "",
+    "phase": "",
+    "ease_factor": 2.3,
+    "interval_days": 1,
+    "fsrs_stability": 0.212,
+    "fsrs_difficulty": 6.4133,
+    "recall_test_due": null,
+    "confidence_pre": null,
+    "error_tag": "概念不理解",
+    "self_summary": "変圧比の2乗で割る。同じ値は容量のみ"
   }
 ]
