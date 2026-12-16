@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三相短絡と相電圧ドリル | 電験3種 学習システム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a; --bg2: #1e293b; --bg3: #263347;
+      --accent: #38bdf8; --text: #e2e8f0; --muted: #64748b; --muted2: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+      --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+      --font: 'Inter','Noto Sans JP',sans-serif;
+      --r-sm: 6px; --r-md: 12px;
+      line-break: strict; overflow-wrap: break-word; word-break: normal;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 0.95rem; line-height: 1.75; min-height: 100vh; }
+    .header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; position: sticky; top: 0; z-index: 10; }
+    .header h1 { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+    .header-sub { font-size: 0.78rem; color: var(--muted2); }
+    .header-back { margin-left: auto; font-size: 0.82rem; color: var(--muted2); text-decoration: none; padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); white-space: nowrap; }
+    .header-back:hover { color: var(--accent); border-color: var(--accent); }
+    .main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+    section { margin-bottom: 36px; }
+    .sec-title { font-size: 0.8rem; font-weight: 700; color: var(--muted2); letter-spacing: 0.08em; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px; }
+    .goal { border-left: 4px solid var(--accent); }
+    .task { border-left: 4px solid var(--yellow); }
+    ul, ol { padding-left: 1.3em; }
+    li { margin: 4px 0; }
+    strong { color: #fff; }
+    .red { color: var(--red); } .green { color: var(--green); } .yellow { color: var(--yellow); } .dim { color: var(--muted2); }
+    .fig { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px; }
+    svg { display: block; width: 100%; height: auto; }
+    svg text { font-family: var(--font); }
+    svg .t { fill: var(--text); font-size: 16px; }
+    svg .t.dim { fill: var(--muted2); }
+    svg .lab { fill: var(--muted2); font-size: 14px; font-weight: 700; }
+    svg .ans { fill: var(--green); font-size: 16px; font-weight: 700; }
+    svg .blank { fill: var(--yellow); font-size: 22px; font-weight: 800; }
+    svg .note { font-size: 15px; font-weight: 700; }
+    svg .note.red { fill: var(--red); }
+    details { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-sm); margin: 8px 0; }
+    details > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--accent); list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::before { content: "▶ "; font-size: 0.75em; }
+    details[open] > summary::before { content: "▼ "; }
+    details > .body { padding: 0 14px 14px; }
+    .answers { display: grid; gap: 6px; }
+    .calc { font-family: 'Inter', monospace; background: var(--bg3); border-radius: var(--r-sm); padding: 12px 14px; overflow-x: auto; }
+    .calc div { white-space: nowrap; }
+    .calc .c { color: var(--muted2); font-family: var(--font); }
+    .warn { color: var(--yellow); }
+    .check li { list-style: none; margin-left: -1.3em; }
+    .check li::before { content: "☐ "; color: var(--accent); }
+    a { color: var(--accent); }
+    code { background: var(--bg3); padding: 1px 6px; border-radius: 4px; font-size: 0.88em; }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div>
+    <h1>三相短絡：1線の Z には相電圧がかかる</h1>
+    <div class="header-sub">元の弱点：mistakes/weak_points.md「[電力] 変圧器を挟んだ短絡電流」（DE-01、H2年 問24・過去問題集「電力42」）／ 作成日 2026-12-05</div>
+  </div>
+  <a class="header-back" href="../index.html">← ダッシュボード</a>
+</header>
+
+<main class="main">
+
+  <section>
+    <div class="sec-title">この図で答えられるようになること</div>
+    <div class="card goal">
+      三相短絡電流を <strong>I ＝ E/Z（相電圧 ÷ 1線のインピーダンス）</strong> で出す理由を、「短絡点 F の電位は中性点 N と同じ」という図で説明できる。
+      線間電圧 V を 1線の Z で割ってはいけない理由も言える。
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">描き直し課題（先に紙に描く）</div>
+    <div class="card task">
+      <p><strong>紙に「154 kV側の三相短絡を、中性点 N から3本の線が出て F で1点につながる回路」として描いてから、下に進む。</strong></p>
+      <p style="margin-top:8px">条件（H2年 問24）：系統定数は275 kV基準で、1線あたり合計 j50 Ω（電源 j10 Ω＋送電線 j5 Ω＋変圧器 j35 Ω）。275/154 kV 変圧器の154 kV側 F 点で三相短絡。変圧器から F 点までのインピーダンスは無視。</p>
+      <p style="margin-top:8px">描くときに入れる要素：</p>
+      <ul>
+        <li>中性点 N、3つの電源（a・b・c 相）、各線の Z、短絡点 F</li>
+        <li>F の電位が何と同じか</li>
+        <li>1本の Z の両端にかかる電圧の名前・式・大きさ</li>
+        <li>線間電圧 V がどこからどこまでの電圧か（矢印で）</li>
+        <li>154 kV基準に換算した1線の Z と、短絡電流 I</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">空欄版の図</div>
+    <div class="fig"><svg viewBox="0 0 380 392" role="img" aria-label="三相短絡の1線ごとの回路（空欄版）" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker><marker id="gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--yellow)"/></marker></defs>
+<line x1="34" y1="70" x2="34" y2="270" stroke="var(--text)" stroke-width="2"/>
+<text x="8" y="176" class="t">N</text>
+<line x1="34" y1="70" x2="64" y2="70" stroke="var(--text)" stroke-width="2"/>
+<circle cx="82" cy="70" r="18" fill="var(--bg2)" stroke="var(--text)" stroke-width="2"/>
+<text x="82" y="76" class="t" text-anchor="middle">~</text>
+<line x1="100" y1="70" x2="196" y2="70" stroke="var(--text)" stroke-width="2"/>
+<text x="110" y="62" class="lab">a</text>
+<rect x="196" y="54" width="80" height="32" rx="4" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2"/>
+<line x1="276" y1="70" x2="330" y2="70" stroke="var(--text)" stroke-width="2"/>
+<line x1="34" y1="170" x2="64" y2="170" stroke="var(--text)" stroke-width="2"/>
+<circle cx="82" cy="170" r="18" fill="var(--bg2)" stroke="var(--text)" stroke-width="2"/>
+<text x="82" y="176" class="t" text-anchor="middle">~</text>
+<line x1="100" y1="170" x2="196" y2="170" stroke="var(--text)" stroke-width="2"/>
+<text x="110" y="162" class="lab">b</text>
+<rect x="196" y="154" width="80" height="32" rx="4" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2"/>
+<line x1="276" y1="170" x2="330" y2="170" stroke="var(--text)" stroke-width="2"/>
+<line x1="34" y1="270" x2="64" y2="270" stroke="var(--text)" stroke-width="2"/>
+<circle cx="82" cy="270" r="18" fill="var(--bg2)" stroke="var(--text)" stroke-width="2"/>
+<text x="82" y="276" class="t" text-anchor="middle">~</text>
+<line x1="100" y1="270" x2="196" y2="270" stroke="var(--text)" stroke-width="2"/>
+<text x="110" y="262" class="lab">c</text>
+<rect x="196" y="254" width="80" height="32" rx="4" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2"/>
+<line x1="276" y1="270" x2="330" y2="270" stroke="var(--text)" stroke-width="2"/>
+<rect x="210" y="56" width="52" height="28" rx="4" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="236" y="78" class="blank" text-anchor="middle">④</text>
+<text x="236" y="176" class="t" text-anchor="middle">Z</text>
+<text x="236" y="276" class="t" text-anchor="middle">Z</text>
+<line x1="330" y1="70" x2="330" y2="270" stroke="var(--red)" stroke-width="5"/>
+<text x="340" y="176" class="note red">F</text>
+<line x1="198" y1="40" x2="274" y2="40" stroke="var(--accent)" stroke-width="2" marker-start="url(#ab)" marker-end="url(#ab)"/>
+<text x="96" y="27" class="t">Zの電圧</text>
+<rect x="166" y="6" width="44" height="28" rx="4" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="188" y="28" class="blank" text-anchor="middle">②</text>
+<text x="200" y="116" class="t">大きさ</text>
+<rect x="250" y="96" width="44" height="28" rx="4" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="272" y="118" class="blank" text-anchor="middle">③</text>
+<text x="300" y="116" class="t">kV</text>
+<line x1="150" y1="178" x2="150" y2="262" stroke="var(--accent)" stroke-width="2" marker-start="url(#ab)" marker-end="url(#ab)"/>
+<text x="158" y="226" class="t">V＝154 kV（線間）</text>
+<line x1="282" y1="284" x2="324" y2="284" stroke="var(--yellow)" stroke-width="2" marker-end="url(#gb)"/>
+<text x="196" y="310" class="t">I ＝</text>
+<rect x="232" y="290" width="44" height="28" rx="4" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="254" y="312" class="blank" text-anchor="middle">⑤</text>
+<text x="282" y="310" class="t">A</text>
+<polyline points="34,270 34,330 330,330 330,270" fill="none" stroke="var(--muted2)" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="20" y="356" class="t">F の電位 ＝</text>
+<rect x="122" y="336" width="44" height="28" rx="4" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="144" y="358" class="blank" text-anchor="middle">①</text>
+<text x="20" y="382" class="lab">点線＝電位の比較（電線はない・電流は流れない）</text>
+</svg></div>
+    <p class="dim" style="margin:8px 0 4px;font-size:.85rem">紙の図で埋めてから、1つずつ開いて答え合わせする。</p>
+    <div class="answers">
+      <details><summary>① の答え</summary><div class="body"><strong>中性点 N と同じ（0 V）</strong>。3本の線が F で1点につながり、三相が平衡しているので、F の電位は N と等しくなる。N と F の間に電線はなく、電流も流れない（図の点線は電位を比べるための線）。</div></details>
+      <details><summary>② の答え</summary><div class="body"><strong>相電圧 E ＝ V/√3</strong>。Z の左端は相の端子（N から見て E）、右端の F は N と同じ電位なので、1本の Z には E がそのままかかる。線間電圧 V は「2本の線の間」の電圧で、1本の Z にはかからない。</div></details>
+      <details><summary>③ の答え</summary><div class="body"><strong>154 ÷ √3 ≒ 88.9 kV</strong>。</div></details>
+      <details><summary>④ の答え</summary><div class="body"><strong>50 × (154/275)² ＝ 15.68 Ω</strong>（154 kV基準の1線あたり）。275 kV基準の j50 Ω のまま使うと、どちら側の値かが混ざる（DE-01）。</div></details>
+      <details><summary>⑤ の答え</summary><div class="body"><strong>I ＝ E/Z ＝ 88.9 kV ÷ 15.68 Ω ≒ 5,670 A</strong>（正解 (4) 5 670 A）。</div></details>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">完成図</div>
+    <details>
+      <summary>完成図を開く（紙の図を描き終えてから）</summary>
+      <div class="body">
+        <div class="fig"><svg viewBox="0 0 380 392" role="img" aria-label="三相短絡の1線ごとの回路（完成図）" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker><marker id="gf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--yellow)"/></marker></defs>
+<line x1="34" y1="70" x2="34" y2="270" stroke="var(--text)" stroke-width="2"/>
+<text x="8" y="176" class="t">N</text>
+<line x1="34" y1="70" x2="64" y2="70" stroke="var(--text)" stroke-width="2"/>
+<circle cx="82" cy="70" r="18" fill="var(--bg2)" stroke="var(--text)" stroke-width="2"/>
+<text x="82" y="76" class="t" text-anchor="middle">~</text>
+<line x1="100" y1="70" x2="196" y2="70" stroke="var(--text)" stroke-width="2"/>
+<text x="110" y="62" class="lab">a</text>
+<rect x="196" y="54" width="80" height="32" rx="4" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2"/>
+<line x1="276" y1="70" x2="330" y2="70" stroke="var(--text)" stroke-width="2"/>
+<line x1="34" y1="170" x2="64" y2="170" stroke="var(--text)" stroke-width="2"/>
+<circle cx="82" cy="170" r="18" fill="var(--bg2)" stroke="var(--text)" stroke-width="2"/>
+<text x="82" y="176" class="t" text-anchor="middle">~</text>
+<line x1="100" y1="170" x2="196" y2="170" stroke="var(--text)" stroke-width="2"/>
+<text x="110" y="162" class="lab">b</text>
+<rect x="196" y="154" width="80" height="32" rx="4" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2"/>
+<line x1="276" y1="170" x2="330" y2="170" stroke="var(--text)" stroke-width="2"/>
+<line x1="34" y1="270" x2="64" y2="270" stroke="var(--text)" stroke-width="2"/>
+<circle cx="82" cy="270" r="18" fill="var(--bg2)" stroke="var(--text)" stroke-width="2"/>
+<text x="82" y="276" class="t" text-anchor="middle">~</text>
+<line x1="100" y1="270" x2="196" y2="270" stroke="var(--text)" stroke-width="2"/>
+<text x="110" y="262" class="lab">c</text>
+<rect x="196" y="254" width="80" height="32" rx="4" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2"/>
+<line x1="276" y1="270" x2="330" y2="270" stroke="var(--text)" stroke-width="2"/>
+<text x="236" y="76" class="ans" text-anchor="middle">15.68 Ω</text>
+<text x="236" y="176" class="t" text-anchor="middle">Z</text>
+<text x="236" y="276" class="t" text-anchor="middle">Z</text>
+<line x1="330" y1="70" x2="330" y2="270" stroke="var(--red)" stroke-width="5"/>
+<text x="340" y="176" class="note red">F</text>
+<line x1="198" y1="40" x2="274" y2="40" stroke="var(--accent)" stroke-width="2" marker-start="url(#af)" marker-end="url(#af)"/>
+<text x="120" y="26" class="ans">相電圧 E ＝ V/√3</text>
+<text x="200" y="116" class="ans">E ＝ 88.9 kV</text>
+<line x1="150" y1="178" x2="150" y2="262" stroke="var(--accent)" stroke-width="2" marker-start="url(#af)" marker-end="url(#af)"/>
+<text x="158" y="226" class="t">V＝154 kV（線間）</text>
+<line x1="282" y1="284" x2="324" y2="284" stroke="var(--yellow)" stroke-width="2" marker-end="url(#gf)"/>
+<text x="196" y="310" class="ans">I ＝ 5,670 A</text>
+<polyline points="34,270 34,330 330,330 330,270" fill="none" stroke="var(--muted2)" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="20" y="356" class="ans">F の電位 ＝ N と同じ（0 V）</text>
+<text x="20" y="382" class="lab">点線＝電位の比較（電線はない・電流は流れない）</text>
+</svg></div>
+        <p class="dim" style="margin-top:8px;font-size:.85rem">相電圧 E は1本分の Z と組み合わせる。線間電圧 V は2本の線の間（図では b–c 間）の電圧。</p>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <div class="sec-title">検算</div>
+    <div class="calc">
+      <div><span class="c">1線の Z（154 kV基準）＝</span> 50 × (154/275)² ＝ <strong>15.68 Ω</strong></div>
+      <div><span class="c">相電圧 E ＝</span> 154 kV ÷ √3 ≒ <strong>88.9 kV</strong></div>
+      <div><span class="c">三相短絡電流 I ＝</span> E/Z ＝ 88.9 kV ÷ 15.68 Ω ≒ <strong class="green">5,670 A</strong></div>
+      <div class="red"><span class="c">誤り：線間電圧を1本の Z で割る</span> 154 kV ÷ 15.68 Ω ≒ 9,821 A（√3 倍大きすぎる）</div>
+    </div>
+    <p style="margin:14px 0 6px"><strong>条件を変えた検算例1：275 kV側で同じ図を描く</strong></p>
+    <div class="calc">
+      <div><span class="c">E ＝</span> 275 kV ÷ √3 ≒ 158.8 kV、<span class="c">Z ＝</span> 50 Ω → I ≒ 3,175 A</div>
+      <div><span class="c">短絡容量 ＝</span> √3 × 275 kV × 3,175 A ≒ 1,512 MVA ／ √3 × 154 kV × 5,670 A ≒ 1,512 MVA（両側で同じ）</div>
+    </div>
+    <p style="margin:14px 0 6px"><strong>条件を変えた検算例2：2線短絡（b 相と c 相だけがつながる）</strong></p>
+    <div class="calc">
+      <div><span class="c">電流の通り道 ＝</span> b 相の Z → F → c 相の Z（Z が2本直列）</div>
+      <div><span class="c">かかる電圧 ＝</span> b–c 間の線間電圧 V</div>
+      <div><span class="c">I ＝</span> V/(2Z) ＝ 154 kV ÷ (2 × 15.68 Ω) ≒ <strong>4,911 A</strong>（三相短絡の 0.866 倍 ＝ √3/2 倍）</div>
+    </div>
+    <p class="dim" style="margin-top:8px;font-size:.88rem">相電圧は1本分の Z と、線間電圧は2本分の Z と組み合わせる。線間電圧を1本の Z で割る組み合わせは、どの故障にも当てはまらない。</p>
+  </section>
+
+  <section>
+    <div class="sec-title">自己採点チェックリスト</div>
+    <div class="card">
+      <ul class="check">
+        <li>F の電位を「N と同じ（0 V）」と書き、N–F 間に電線を描いていない</li>
+        <li>1本の Z にかかる電圧を「相電圧 E ＝ V/√3」と書いた</li>
+        <li>線間電圧 V の矢印を、2本の線の間に描いた（1本の Z の両端に描いていない）</li>
+        <li>Z を154 kV基準（15.68 Ω）に換算してから E で割った</li>
+        <li>I ≒ 5,670 A を出し、線間電圧で割った 9,821 A との違い（√3 倍）を説明できる</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">根拠と要確認事項</div>
+    <div class="card">
+      <p><strong>根拠</strong></p>
+      <ul>
+        <li>問題の条件と正解（5 670 A）：H2年 問24（過去問題集「電力42」、学習者の写真で確認）。<code>mistakes/weak_points.md</code> DE-01</li>
+        <li>Is ＝ Eₙ/Z（Eₙ：相電圧、Z：1線のインピーダンス）と、「275 kV と 154 kV は線間電圧なので、相電圧に換算して代入」：同書の解説（学習者の写真で確認）</li>
+        <li>数値（15.68 Ω・88.9 kV・5,670 A・3,175 A・9,821 A・4,911 A）：Python で計算し、その結果をこのページに流し込んで生成した</li>
+      </ul>
+      <p style="margin-top:12px"><strong class="warn">⚠ 要確認</strong></p>
+      <ul>
+        <li class="warn">⚠ 要確認：2線短絡の I ＝ V/(2Z)（三相短絡の √3/2 倍）は、リポジトリ内にも同書の写真にも出典がない。回路から導いた値で、教科書で確かめていない。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">戻る</div>
+    <p><a href="../index.html">← ダッシュボード（index.html）へ戻る</a></p>
+    <p class="dim" style="font-size:.88rem">元になった弱点：<a href="https://github.com/kfurufuru/denken3-study/blob/main/mistakes/weak_points.md">mistakes/weak_points.md</a> の「[電力] 変圧器を挟んだ短絡電流（換算の向きと、両側で一定の量）（DE-01）」。</p>
+  </section>
+
+</main>
+</body>
+</html>
