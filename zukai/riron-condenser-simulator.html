@@ -28,14 +28,13 @@
     #left { flex: 1 0 auto; display: flex; flex-direction: column; gap: 5px; }
     #right { display: flex; flex-direction: column; gap: 6px; }
     #cond { font-size: 14px; line-height: 1.45; min-height: 2.9em; }
-    #stage { flex: 1 0 auto; display: flex; flex-direction: column; background: radial-gradient(120% 90% at 50% 35%, #1a2840, var(--card)); border: 1px solid var(--line); border-radius: 12px; padding: 3px 6px 5px; }
-    #view { flex: 1; } #view button, #cmp { height: 28px; font-size: 12px; }
-    #view { display: flex; } #view button { flex: 1 1 auto; border-radius: 0; border-bottom: 2px solid transparent; }
-    #view button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--yellow); }
-    #cmp { border: 1px solid var(--accent); color: var(--accent); padding: 0 9px; height: 24px; }
+    #stage { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; background: radial-gradient(120% 90% at 50% 35%, #1a2840, var(--card)); border: 1px solid var(--line); border-radius: 12px; padding: 3px 6px 5px; }
+    #cmp { position: absolute; right: 7px; top: 7px; z-index: 1; border: 1px solid var(--accent); color: var(--accent); background: var(--card); padding: 0 8px; height: 26px; font-size: 12px; }
     #cmp[aria-pressed="true"] { background: var(--accent); color: #0b1220; }
     #fig { flex: 1 0 auto; min-height: 156px; position: relative; }
-    #fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #fig svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    #fig.two svg { height: 48%; } #fig.two svg:last-of-type { top: 52%; } #fig.two::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line); }
+    #fig .tag { position: absolute; left: 2px; font-size: 12px; font-weight: 700; color: var(--text); background: #24405f; border-radius: 6px; padding: 1px 8px; z-index: 1; }
     #legend { font-size: 11.5px; line-height: 1.45; min-height: 2.9em; color: var(--muted2); text-align: center; }
     #legend b { color: var(--text); } #legend .p { color: var(--red); } #legend .m { color: var(--accent); } #legend .y { color: var(--yellow); } #legend .g { color: var(--green); }
     svg text { font-family: var(--font); }
@@ -59,12 +58,16 @@
     #res button { height: 42px; line-height: 1.35; padding: 2px; color: var(--text); }
     #res button[aria-pressed="true"] { background: #24405f; }
     #quiz { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 157px; }
+    .opt { flex: 1; min-height: 44px; max-height: 56px; height: auto; white-space: normal; text-align: left; line-height: 1.35; padding: 4px 12px; color: var(--text); background: var(--card); border: 1px solid var(--line); }
+    .opt.good { border: 2px solid var(--green); } .opt.bad { background: #6b2a2a; }
+    .dim { color: var(--muted2); font-size: 12px; }
     .q { flex: 1; max-height: 52px; display: grid; grid-template-columns: 1fr 202px; gap: 6px; align-items: center; padding: 0 2px 0 8px; border-radius: 9px; font-weight: 600; font-size: 13.5px; border: 1px solid transparent; }
     .q[data-sel="1"] { border-color: var(--accent); background: var(--card); }
     .q .seg button { flex: 1 1 0; }
     .q button.good { box-shadow: inset 0 0 0 2px var(--green); color: var(--text); }
     .q button.bad { background: #6b2a2a !important; color: #fff; }
     #why { background: var(--card); border-left: 3px solid var(--accent); border-radius: 4px 9px 9px 4px; padding: 5px 10px; font-size: 13px; line-height: 1.45; min-height: 68px; }
+    .basic #why { min-height: 87px; }
     #judge { background: var(--accent); color: #0b1220; height: 42px; font-size: 14.5px; font-weight: 700; border-radius: 10px; }
     #judge:disabled { background: var(--card); color: var(--muted2); opacity: 1; }
     .up { color: var(--red); } .down { color: var(--accent); } .same { color: var(--green); }
@@ -75,20 +78,20 @@
     @media (min-width: 760px) { #work { flex-direction: row; gap: 24px; max-height: 620px; } #left { flex: 1.25 1 0; } #right { flex: 1 1 0; justify-content: center; } }
     @media (max-height: 700px) and (max-width: 759px) { #r_p { display: none; } }
     /* 背の低い画面でも1画面に収める */
-    @media (max-height: 650px) and (max-width: 759px) { .app { gap: 4px; padding: 2px 10px 4px; } #work { gap: 4px; } #right { gap: 4px; } #mode button { height: 30px; } .seg button { height: 26px; } select, #rand { height: 28px; } #quiz { min-height: 129px; gap: 1px; } .rng { height: 25px; } .rng input { height: 24px; } #res button { height: 38px; line-height: 1.25; } #judge { height: 34px; } #fig { min-height: 92px; } #cond { font-size: 13px; } #why { font-size: 12px; line-height: 1.4; padding: 3px 9px; min-height: 57px; } }
+    @media (max-height: 650px) and (max-width: 759px) { .app { gap: 4px; padding: 2px 10px 4px; } #work { gap: 4px; } #right { gap: 4px; } #mode button { height: 30px; } .seg button { height: 26px; } select, #rand { height: 28px; } #quiz { min-height: 129px; gap: 1px; } .rng { height: 25px; } .rng input { height: 24px; } #res button { height: 38px; line-height: 1.25; } #judge { height: 34px; } #fig { min-height: 92px; } #cond { font-size: 13px; } #why { font-size: 12px; line-height: 1.4; padding: 3px 9px; min-height: 57px; } .basic #why { min-height: 74px; } .opt { min-height: 36px; } }
   </style>
 </head>
 <body>
 <div class="app">
   <div class="row" id="mode">
     <a class="back" href="../index.html" aria-label="ダッシュボードへ戻る">←</a>
-    <button data-v="quiz">予想する</button><button data-v="play">試す</button><button data-v="help">解き方・範囲</button>
+    <button data-v="basic">基礎</button><button data-v="quiz">予想する</button><button data-v="play">試す</button><button data-v="help">解き方</button>
   </div>
   <div id="work">
     <div id="left">
       <p id="cond"></p>
       <div id="stage">
-        <div class="row"><div id="view"><button data-v="E">電気力線</button><button data-v="D">電束</button><button data-v="P">電位</button><button data-v="C">等価回路</button></div><button id="cmp"></button></div>
+        <button id="cmp"></button>
         <div id="fig"></div>
         <p id="legend"></p>
       </div>
@@ -128,9 +131,12 @@
       <tr><td>「導体を挿入」</td><td>直列。導体の厚さだけ間隔が縮む</td></tr>
     </table></div>
     <h2>図の見方</h2>
-    <p>「電位」の図の破線は変更前（空気だけ・4 mm・12 V）。線の<strong>傾きが電界</strong>。</p>
-    <p>⊕⊖は電荷、矢印は電気力線（または電束）。個数と本数は端数を丸めた目安。正確な値は図の数字を見る。</p>
-    <p>白抜きの⊕⊖は、挿入物の表面に現れた電荷。導体では静電誘導、誘電体では誘電分極による。電気力線の一部（導体では全部）がここで終わるので、挿入物の中の電界は弱く（導体では 0 に）なる。</p>
+    <ul>
+      <li>矢印（電気力線）は、＋の電荷が押される向き。密なほど電界が強い</li>
+      <li>塗りつぶしの⊕⊖は極板の電荷、白抜きの⊕⊖は挿入物の表面に現れた電荷。個数と本数は端数を丸めた目安で、正確な値は数字を見る</li>
+      <li>図の下の「電圧」は、その場所が受け持つ電圧。電界 × 厚さで、合計が極板間の電圧になる</li>
+      <li>「静電容量 C」を選ぶと、挿入物を空気に換算した棒グラフが出る</li>
+    </ul>
     <h2>根拠と適用範囲</h2>
     <div class="card"><ul>
       <li>使う式：C＝ε<sub>0</sub>ε<sub>r</sub>S/d、Q＝CV、E＝V/d、D＝εE、W＝½CV²＝Q²/(2C)、導体内部の電界は 0</li>
@@ -144,7 +150,7 @@
 <script>
 const V0 = 12, D0 = 4;
 const $ = id => document.getElementById(id);
-const st = { mode: 'quiz', sel: 'C', view: 'E', fix: 'V', kind: 'series', mat: 'die', er: 3, t: 0.5, p: 1, a: 0.5, k: 1, shown: true, ans: {}, phase: 0, cmp: false };
+const st = { mode: 'basic', sel: 'C', fix: 'V', kind: 'series', mat: 'die', er: 3, t: 0.5, p: 1, a: 0.5, k: 1, shown: true, ans: {}, phase: 0, cmp: false };
 
 // 変更前を 1 とした比で計算する（E1: 空気部分の電界、Ei: 挿入物の中の電界、deff: 空気に換算した間隔〔mm〕）
 function calc(s) {
@@ -223,75 +229,58 @@ function band(x0, xr, y1, y2, a, b, n, m, c) {
   }
   return o;
 }
-function circuit(s, r, shown) {
-  const cap = (x, y, c) => L(x - 5, y - 13, x - 5, y + 13, c, 3) + L(x + 5, y - 13, x + 5, y + 13, c, 3);
-  const con = s.mat === 'con', q = x => shown ? x : '？'; let o = '';
-  if (s.kind === 'series') {
-    const va = r.E1 * 3 * r.d * (1 - s.t), vi = r.Ei * 3 * r.d * s.t;
-    o += T(12, 16, con ? '導体は「導線」と同じ' : '直列（D が共通）', 'lab');
-    o += L(20, 58, 105, 58, 'muted2') + L(115, 58, con ? 360 : 260, 58, 'muted2') + (con ? '' : L(270, 58, 360, 58, 'muted2') + cap(265, 58, 'accent')) + cap(110, 58, 'yellow');
-    o += T(110, 98, `空気 ${q(f(va) + ' V')}`, 't', 'middle') + T(265, 98, con ? `導体 ${q('0 V')}` : `誘電体 ${q(f(vi) + ' V')}`, 't', 'middle');
-  } else if (s.kind === 'parallel') {
-    o += T(12, 16, '並列（E が共通）', 'lab') + L(40, 44, 40, 98, 'muted2') + L(170, 44, 170, 98, 'muted2') + L(15, 71, 40, 71, 'muted2') + L(170, 71, 195, 71, 'muted2');
-    [[44, 'yellow'], [98, 'accent']].forEach(([y, c]) => { o += L(40, y, 100, y, 'muted2') + L(110, y, 170, y, 'muted2') + cap(105, y, c); });
-    const Qa = (1 - s.a) * r.D1 / r.Q * 100;
-    o += T(204, 49, `空気：電荷 ${q(f(Qa) + '%')}`) + T(204, 103, `誘電体：電荷 ${q(f(100 - Qa) + '%')}`);
-  } else o += T(12, 16, 'コンデンサ1つ', 'lab') + L(20, 62, 185, 62, 'muted2') + L(195, 62, 360, 62, 'muted2') + cap(190, 62, 'yellow');
-  return o;
-}
 // 電源（V 一定）か、開いたスイッチ（Q 一定）を極板の下に描く
 function source(s, r, xl, xr) {
-  const y = 166, cx = (xl + xr) / 2; let o = L(xl, BOT + 3, xl, y, 'muted2', 1.6) + L(xr, BOT + 3, xr, y, 'muted2', 1.6);
+  const y = 184, cx = (xl + xr) / 2; let o = L(xl, BOT + 3, xl, y, 'muted2', 1.6) + L(xr, BOT + 3, xr, y, 'muted2', 1.6);
   if (s.fix === 'V') return o + L(xl, y, cx - 4, y, 'muted2', 1.6) + L(cx + 4, y, xr, y, 'muted2', 1.6) + L(cx - 4, y - 12, cx - 4, y + 12, 'text', 2) + L(cx + 4, y - 6, cx + 4, y + 6, 'text', 4) + T(xr + 16, y + 5, '電源 12 V', 'ans');
   o += L(xl, y, cx - 18, y, 'muted2', 1.6) + L(cx + 18, y, xr, y, 'muted2', 1.6) + L(cx - 18, y, cx + 13, y - 15, 'text', 2.2);
   o += [cx - 18, cx + 18].map(x => `<circle cx="${x}" cy="${y}" r="3" fill="var(--text)"/>`).join('');
   return o + T(xr + 16, y - 6, '切り離し', 'sm') + `<g class="num">${T(xr + 16, y + 12, f(r.V * 12) + ' V', 'ans')}</g>`;
 }
-// st＝問題の設定、before＝変更前を描くか
-function figure(s0, before, enter) {
-  const s = before ? { ...s0, kind: 'none', k: 1 } : s0, r = calc(s), P0 = s.view === 'P', E = s.view === 'E', D = s.view === 'D';
-  const mm = P0 ? 44 : 34, w = r.d * mm, x0 = P0 ? 50 : 172 - Math.max(D0, D0 * s0.k) * mm / 2, xr = x0 + w;
+const n1 = x => x >= 9.95 ? String(+x.toFixed(1)) : f(x);
+// 主図：電荷・電気力線と、場所ごとの電界・電圧。before＝変更前を描くか。mol＝誘電体の分子を描く（0:ばらばら 1:そろう）
+function figure(s0, before, enter, mol) {
+  const s = before ? { ...s0, kind: 'none', k: 1 } : s0, r = calc(s), mm = 34, w = r.d * mm, x0 = 176 - Math.max(D0, D0 * s0.k) * mm / 2, xr = x0 + w;
   const ser = s.kind === 'series', par = s.kind === 'parallel', con = ser && s.mat === 'con';
   const a = ser ? x0 + w * (1 - s.t) * s.p : x0, b = ser ? a + w * s.t : xr, ys = par ? BOT - H * s.a : BOT;
   const box = `fill="url(#${con ? 'met' : 'die'})"`, item = con ? '導体' : '誘電体';
-  const va = D ? f(r.D1) : f(r.E1 * 3), vi = D ? f(r.Di) : f(r.Ei * 3), vc = D ? 'val g' : 'val';
-  let o = `<svg viewBox="0 0 380 186" role="img" aria-label="${before ? '変更前' : '変更後'}のコンデンサ" class="${enter ? 'enter' : ''}" xmlns="http://www.w3.org/2000/svg">${DEFS}`;
-  const below = y => {
-    if (!ser) return T((x0 + xr) / 2, y, va, vc, 'middle');
-    const g1 = a - x0, g2 = xr - b, at = (x, v) => T(x, y, v, vc, 'middle');
-    if (Math.min(g1, g2) >= 46) return at((x0 + a) / 2, va) + at((a + b) / 2, vi) + at((b + xr) / 2, va);
-    const xa = g1 >= g2 ? (x0 + a) / 2 : (b + xr) / 2, xi = (a + b) / 2, gap = Math.max(0, 44 - Math.abs(xi - xa)) / 2 * Math.sign(xi - xa);   // 狭いときは左右に離す
-    return at(xa - gap, va) + at(xi + gap, vi);
-  };
-  if (s.view === 'C') return o + `<g transform="translate(0,34)">${circuit(s, r, true)}</g></svg>`;
-  if (P0) {
-    const gy = 156, vy = v => gy - v * 6.8;
-    if (ser) o += `<g class="slab"><rect x="${a}" y="${vy(18)}" width="${b - a}" height="${gy - vy(18)}" ${box} opacity=".55"/>` + T(Math.min((a + b) / 2, xr - 26), 50, item, 'lab', 'middle') + '</g>';
-    o += T(4, 16, '電位〔V〕', 'lab') + L(x0, 24, x0, gy, 'muted2', 1.5) + L(x0, gy, 350, gy, 'muted2', 1.5) + T(x0 - 8, vy(12) + 5, '12', 't', 'end') + T(x0 - 8, gy + 5, '0', 't', 'end');
-    o += T(xr + 8, gy - 8, f(r.d) + ' mm', 'lab') + L(x0, vy(12), x0 + D0 * mm, gy, 'muted2', 2.5, 'stroke-dasharray="6 5"');
-    const v = r.V * 12, pts = [[x0, v]];
-    if (ser) { const p1 = v - r.E1 * 3 * (a - x0) / mm; pts.push([a, p1], [b, p1 - r.Ei * 3 * (b - a) / mm]); }
-    pts.push([xr, 0]);
-    return o + `<g class="fld"><polyline points="${pts.map(p => p[0].toFixed(1) + ',' + vy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linejoin="round"/>` + T(374, 16, `電圧 ${f(v)} V`, 'ans', 'end') + below(176) + '</g></svg>';
-  }
-  o += source(s, r, x0 - 9, xr + 9);
+  let o = `<svg viewBox="0 0 380 206" role="img" aria-label="${before ? '変更前' : '変更後'}のコンデンサ" class="${enter ? 'enter' : ''}" xmlns="http://www.w3.org/2000/svg">${DEFS}`;
+  if (mol !== 0) o += source(s, r, x0 - 9, xr + 9);
   if (ser) o += `<g class="slab"><rect x="${a}" y="${TOP}" width="${b - a}" height="${H}" rx="2" ${box}/>` + T(Math.max(x0 + 28, Math.min((a + b) / 2, xr - 28)), 15, item, 'lab', 'middle') + '</g>';
   if (par) o += `<g class="slab"><rect x="${x0}" y="${ys}" width="${w}" height="${BOT - ys}" rx="2" ${box}/></g>`;
+  for (const x of [x0 - 18, xr]) o += `<rect x="${x}" y="${TOP - 3}" width="18" height="${H + 6}" rx="3" fill="url(#plate)"/>`;
+  if (mol !== undefined) {
+    const turn = [40, -70, 160, 110, -20, 200, 75, -130, 15];
+    for (let i = 0; i < 9; i++) {
+      const cx = a + (i % 3 + .5) * (b - a) / 3, cy = TOP + (Math.floor(i / 3) + .5) * H / 3;
+      o += `<g transform="rotate(${mol ? 0 : turn[i]} ${cx} ${cy})"><rect x="${cx - 13}" y="${cy - 7}" width="26" height="14" rx="7" fill="#0f172a" stroke="var(--muted2)"/>${charge(cx - 6, cy, -1, 5, true)}${charge(cx + 6, cy, 1, 5, true)}</g>`;
+    }
+    if (mol) for (let i = 0; i < 5; i++) { const y = TOP + (i + .5) * H / 5; o += charge(x0 - 9, y, 1, 7) + charge(xr + 9, y, -1, 7); }
+    return o + '</svg>';
+  }
   // 電荷の個数：変更前で4個。端数は丸めるが、全体の増減の向き（Q が増えた・同じ・減った）は必ず合わせる
   const same = dir(r.Q) === 0, c = same ? 1 : Math.min(1, H / 7 / (4 * Math.max(r.D1, par ? r.Di : 0)));
   const P = same ? 4 : r.Q > 1 ? Math.max(5, Math.round(4 * c * r.Q)) : Math.max(1, Math.min(3, Math.round(4 * r.Q)));
-  const col = E ? 'yellow' : 'green'; let g = '';
-  for (const x of [x0 - 18, xr]) o += `<rect x="${x}" y="${TOP - 3}" width="18" height="${H + 6}" rx="3" fill="url(#plate)"/>`;
   o += T(x0 - 9, 15, '＋', 't', 'middle') + T(xr + 9, 15, '−', 't', 'middle');
-  if (!par) g = band(x0, xr, TOP, BOT, a, b, P, con ? 0 : ser && E ? Math.max(1, Math.round(P / s.er)) : P, col) + below(BOT + 22);
+  let g = '';
+  if (!par) g = band(x0, xr, TOP, BOT, a, b, P, con ? 0 : ser ? Math.max(1, Math.round(P / s.er)) : P, 'yellow');
   else {
     const nAir = s.a < 1 ? Math.max(1, Math.round(4 * c * r.D1 * (1 - s.a))) : 0, nDie = Math.max(1, P - nAir);
-    if (nAir) g += band(x0, xr, TOP, ys, x0, xr, nAir, nAir, col);
-    g += band(x0, xr, ys, BOT, x0, xr, nDie, E ? Math.min(nDie, Math.max(1, Math.round(4 * c * r.E1 * s.a))) : nDie, col);
-    const side = (y1, y2, name, v) => y2 - y1 < 16 ? '' : y2 - y1 < 36 ? T(xr + 26, (y1 + y2) / 2 + 6, v, vc) : T(xr + 26, (y1 + y2) / 2 - 3, name, 'sm') + T(xr + 26, (y1 + y2) / 2 + 15, v, vc);
-    g += side(TOP, ys, '空気', va) + side(ys, BOT, '誘電体', vi);
+    if (nAir) g += band(x0, xr, TOP, ys, x0, xr, nAir, nAir, 'yellow');
+    g += band(x0, xr, ys, BOT, x0, xr, nDie, Math.min(nDie, Math.max(1, Math.round(4 * c * r.E1 * s.a))), 'yellow');
+    if (ys - TOP >= 16) g += T(xr + 26, (TOP + ys) / 2 + 5, '空気', 'lab');
+    if (BOT - ys >= 16) g += T(xr + 26, (ys + BOT) / 2 + 5, '誘電体', 'lab');
   }
-  o += `<g class="fld">${g}</g>`;
+  // 図の下に、場所ごとの電界と、その場所が受け持つ電圧
+  const e1 = r.E1 * 3, ei = r.Ei * 3, g1 = a - x0, g2 = xr - b;
+  const put = (x, e, v) => T(x, BOT + 21, n1(e), 'val', 'middle') + T(x, BOT + 41, n1(v) + ' V', 'ans', 'middle');
+  if (!ser) g += put((x0 + xr) / 2, e1, r.V * 12);
+  else if (Math.min(g1, g2) >= 46) g += put((x0 + a) / 2, e1, e1 * g1 / mm) + put((a + b) / 2, ei, ei * (b - a) / mm) + put((b + xr) / 2, e1, e1 * g2 / mm);
+  else {
+    const xa = g1 >= g2 ? (x0 + a) / 2 : (b + xr) / 2, xi = (a + b) / 2, gap = Math.max(0, 50 - Math.abs(xi - xa)) / 2 * Math.sign(xi - xa);   // 狭いときは左右に離す
+    g += put(xa - gap, e1, e1 * (g1 + g2) / mm) + put(xi + gap, ei, ei * (b - a) / mm);
+  }
+  o += T(x0 - 34, BOT + 20, '電界', 'sm', 'end') + T(x0 - 34, BOT + 40, '電圧', 'sm', 'end') + `<g class="fld">${g}</g>`;
   // 変更前の図には、これから加える変更を点線で重ねる
   if (before) {
     const W = D0 * s0.k * mm, line = 'stroke="var(--text)" stroke-width="1.8" stroke-dasharray="5 4"', it = s0.mat === 'con' ? '導体' : '誘電体';
@@ -301,9 +290,24 @@ function figure(s0, before, enter) {
       const xs = x0 + W * (1 - s0.t) * s0.p, ws = W * s0.t;
       o += `<rect x="${xs}" y="${TOP}" width="${ws}" height="${H}" ${fill}/>` + T(Math.max(x0 + 52, Math.min(xs + ws / 2, xr - 46)), 15, it + 'を挿入', 'ans', 'middle');
     }
-    if (s0.kind === 'parallel') o += `<rect x="${x0}" y="${BOT - H * s0.a}" width="${W}" height="${H * s0.a}" ${fill}/>` + T(x0 + Math.max(W, D0 * mm) + 24, BOT - H * s0.a / 2 + 5, it + 'を挿入', 'sm on');
+    if (s0.kind === 'parallel') o += `<rect x="${x0}" y="${BOT - H * s0.a}" width="${W}" height="${H * s0.a}" ${fill}/>` + T(x0 + Math.max(W, D0 * mm) + 22, BOT - H * s0.a / 2 + 5, it + 'を挿入', 'sm on');
   }
   return o + '</svg>';
+}
+// C の図：直列は「空気に換算した距離」、並列は「空気に換算した面積」の棒で比べる
+function barFigure(s, enter) {
+  const r = calc(s), par = s.kind === 'parallel', ser = s.kind === 'series', con = ser && s.mat === 'con', it = con ? '導体' : '誘電体';
+  const u = par ? ' %' : ' mm', air = par ? 100 * (1 - s.a) : r.d * (1 - (ser ? s.t : 0)), ins = par ? 100 * s.a : ser ? r.d * s.t : 0, eq = par ? ins * s.er : con ? 0 : ins / s.er;
+  const base = par ? 100 : D0, sc = 344 / Math.max(base, air + ins, air + eq);
+  const bar = (y, parts) => { let x = 18, o = ''; for (const [v, name, c] of parts) { const w = v * sc; if (w < .5) continue; o += `<rect x="${x}" y="${y}" width="${w}" height="30" rx="3" fill="${c}" stroke="var(--line)"/>`; const l = [`${name} ${f(v)}${u}`, `${f(v)}${u}`].find(t => w > t.length * 10 + 6); if (l) o += T(x + w / 2, y + 20, l, 't', 'middle'); x += w; } return o; };
+  const A = '#3a4a66', what = par ? '面積' : '間隔';
+  let o = `<svg viewBox="0 0 380 206" role="img" aria-label="空気に換算した${what}の比較" class="${enter ? 'enter' : ''}" xmlns="http://www.w3.org/2000/svg">${DEFS}`;
+  o += T(18, 16, `変更前：${what} ${base}${u}`, 'lab') + bar(22, [[base, '空気', A]]);
+  o += T(18, 74, `変更後：${what} ${f(air + ins)}${u}`, 'lab') + bar(80, [[air, '空気', A], [ins, it, `url(#${con ? 'met' : 'die'})`]]);
+  const sum = !(ser || par) ? '' : `${f(air)} ＋ ${f(eq)} ＝ `;
+  o += `<g class="fld">` + T(18, 132, `空気に換算：${sum}${f(air + eq)}${u}`, 'ans') + bar(138, [[air, '空気', A], [eq, '', '#5b7fd1']]);
+  const d = dir(r.C), ch = par ? (d > 0 ? '面積が広がったのと同じ' : d < 0 ? '間隔が広がった影響が勝つ' : '面積と間隔の影響が打ち消し合う') : d > 0 ? '距離が縮んだのと同じ' : d < 0 ? '距離が伸びた' : '距離は変わらない';
+  return o + T(18, 196, `${ch} → C は ${f(r.C)} 倍`, 'val') + '</g></svg>';
 }
 
 const presets = [
@@ -335,7 +339,7 @@ ranges.forEach(([k]) => $('r_' + k).querySelector('input').addEventListener('inp
 $('presets').innerHTML = '<option value="" disabled>ランダム出題中</option>' + presets.map((p, i) => `<option value="${i}">型${i + 1}：${p[0]}</option>`).join('');
 $('presets').addEventListener('change', e => load(presets[e.target.value][1]));
 $('rand').addEventListener('click', random);
-['mode', 'view', 'fix', 'kind', 'mat'].forEach(id => $(id).addEventListener('click', e => {
+['mode', 'fix', 'kind', 'mat'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const was = st[id];
   if (id === 'mode' && was === 'quiz') saved = { ...st, ans: { ...st.ans } };
@@ -345,15 +349,12 @@ $('rand').addEventListener('click', random);
   render();
 }));
 $('res').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.sel = b.dataset.id; render(); } });
-function legend(s, before) {
-  const r = before ? { Q: 1 } : calc(s), con = s.mat === 'con' && s.kind === 'series', it = con ? '導体' : '誘電体';
-  const cap = before ? `<b>変更前</b>（空気だけ）${s.view === 'E' || s.view === 'D' ? '。点線の枠＝これから加える変更' : ''}` : '<b>変更後</b>';
-  if (before && !s.shown && 'PC'.includes(s.view)) return '<b>これは変更前（空気だけ）の図。</b><br>変更後の図は、答え合わせの後に出る';
-  if (s.view === 'C') return cap + '<br>空気の部分と挿入物を、別々のコンデンサとして描いた図';
-  if (s.view === 'P') return `${cap}　<b class="y">太線</b>＝電位　破線＝変更前<br><b class="y">下の数字</b>＝線の傾き＝電界〔V/mm〕`;
-  const line = s.view === 'E' ? '<b class="y">→</b>電気力線　<b class="y">数字</b>電界〔V/mm〕' : '<b class="g">→</b>電束　<b class="g">数字</b>電束密度（前の何倍）';
-  const hol = !before && s.kind !== 'none' && (con || s.view === 'E') ? `　白抜き＝${it}表面の電荷` : '';
-  return `<b class="p">⊕</b><b class="m">⊖</b>電荷　${line}<br>${before ? cap : `${cap}：Q は前の <b>${f(r.Q)} 倍</b>${hol}`}`;
+function legend(s, before, bars, two) {
+  const con = s.mat === 'con' && s.kind === 'series', it = con ? '導体' : '誘電体', press = '項目を押すと、図と理由が切り替わる';
+  if (bars) return (s.kind === 'parallel' ? `比誘電率 ${f(s.er)} の誘電体は、面積が ${f(s.er)} 倍の空気と同じ` : s.kind === 'none' ? '間隔が長いほど C は小さい' : con ? '導体の中は電圧がかからないので、距離 0 と同じ' : `比誘電率 ${f(s.er)} の誘電体は、厚さが 1/${f(s.er)} の空気と同じ`) + '<br>' + press;
+  const line = '<b class="p">⊕</b><b class="m">⊖</b>電荷　<b class="y">→</b>電気力線（密なほど電界〔V/mm〕が強い）';
+  if (before) return `${line}<br><b>変更前</b>（空気だけ）${s.shown && !s.cmp ? '' : '。点線の枠＝これから加える変更'}`;
+  return `${line}<br>${two ? '' : '<b>変更後</b>：'}Q は前の <b>${f(calc(s).Q)} 倍</b>${s.kind === 'none' ? '' : `　白抜き＝${it}表面の電荷`}`;
 }
 // 予想する：phase 0＝問題文の読み取り、1＝その答え、2＝4つの量の予想、3＝答え合わせ後
 function basics(s) {
@@ -365,14 +366,47 @@ function basics(s) {
 function questions(s, r) {
   return s.phase < 2 ? basics(s) : rows(s, r).map(x => ({ id: x.id, name: x.name, opts: ['増える', '同じ', '減る'], ans: 1 - dir(x.x), why: x.why, x: x.x }));
 }
+// 基礎：1問ずつ選ぶとすぐ答えが出る
+const B = { fix: 'V', kind: 'series', mat: 'die', er: 4, t: .5, a: .5, k: 1, p: 1 }, BM = { ...B, t: .7 };
+const lessons = [
+  { q: '黄色の矢印は「電気力線」。何を表している？', pre: () => figure({ ...B, kind: 'none' }, true), post: () => figure({ ...B, kind: 'none' }, true), ans: 0,
+    opts: ['＋の電荷を置いたとき、押される向き', '電子が流れていく道すじ', '極板どうしをつなぐ電線'],
+    why: '極板の間は空気なので、何も流れていない。矢印は「ここに＋の電荷を置くと、この向きに押される」という印。線が密なほど押す力、つまり電界が強い。' },
+  { q: '誘電体とは、どんな物質？', pre: () => figure(BM, false, false, 0), post: () => figure(BM, false, true, 1), ans: 1,
+    opts: ['電気をよく通す物質', '電気は通さないが、中の電荷が少しずれる物質', '電荷をためておく金属'],
+    why: '誘電体は絶縁体（ゴム・油など）。電子は自由に動けないが、電界の中では分子の⊖が＋極側、⊕が−極側に少しずれてそろう。これが誘電分極。' },
+  { q: '誘電体を入れると、その中で電気力線が減る。なぜ？', pre: () => figure(BM, false, false, 1), post: () => figure(B, false, true), ans: 2,
+    opts: ['誘電体が電気を吸い取るから', '電源の電圧が下がるから', '表面に⊖と⊕が現れ、線の一部がそこで終わるから'],
+    why: '分子がそろうと、中の⊕⊖は隣どうしで打ち消し合い、両端の⊖と⊕だけが残る。電気力線は⊖で終わるので、通り抜ける線が減る。だから誘電体の中の電界は弱い。' },
+  { q: '誘電体の代わりに、導体（金属）を入れると、導体の中の電界は？', pre: () => figure({ ...B, mat: 'con' }, true), post: () => figure({ ...B, mat: 'con' }, false, true), ans: 0,
+    opts: ['0 になる', '誘電体と同じくらい弱くなる', '強くなる'],
+    why: '導体の中の電子は自由に動ける。電界が残っていれば電子がさらに動くので、電界が 0 になるまで表面に集まる。線は全部、表面の⊖で終わる。' },
+  { q: '電源につないだまま誘電体を入れる。極板の電荷は？', pre: () => figure(B, true), post: () => figure(B, false, true), ans: 0,
+    opts: ['増える', '変わらない', '減る'],
+    why: '誘電体の表面の⊖が、＋極の⊕の働きを一部打ち消す。12 V を保つために、電源が⊕を追加する。同じ電圧でためられる電荷が増える＝静電容量 C が増える。' }];
+const bs = { i: 0, pick: {}, end: false };
+function renderBasic(enter) {
+  const L0 = lessons[bs.i], m = bs.pick[bs.i], done = m !== undefined, last = bs.i === lessons.length - 1;
+  $('cond').innerHTML = `<span class="dim">基礎 ${bs.i + 1} / ${lessons.length}</span><br><strong>${L0.q}</strong>`;
+  $('cmp').hidden = true; $('fig').className = '';
+  $('fig').innerHTML = done ? L0.post().replace('class="enter"', enter ? 'class="enter"' : '') : L0.pre();
+  $('legend').innerHTML = '<b class="p">⊕</b><b class="m">⊖</b>＝電荷' + (bs.i === 1 || (bs.i === 2 && !done) ? '（白抜き＝誘電体の分子の中の電荷）' : '　<b class="y">→</b>＝電気力線' + (done ? '（密なほど電界〔V/mm〕が強い）' : ''));
+  $('quiz').innerHTML = L0.opts.map((t, d) => `<button class="opt ${done ? (d === L0.ans ? 'good' : d === m ? 'bad' : '') : ''}" data-d="${d}">${done ? (d === L0.ans ? '○ ' : d === m ? '× ' : '') : ''}${t}</button>`).join('');
+  $('why').innerHTML = done ? L0.why : '1つ選ぶと、図と理由が出る';
+  $('judge').disabled = !done;
+  const ok = lessons.filter((x, i) => bs.pick[i] === x.ans).length;
+  $('judge').textContent = !done ? '1つ選ぶ' : last ? `基礎 ${ok} / ${lessons.length} 正解　「予想する」へ →` : '次の問いへ →';
+}
 const score = (s, r) => [...basics(s), ...rows(s, r).map(x => ({ id: x.id, ans: 1 - dir(x.x) }))].filter(q => s.ans[q.id] === q.ans).length;
 const lastPreset = () => $('presets').value === '' || +$('presets').value >= presets.length - 1;
 $('quiz').addEventListener('click', e => {
+  if (st.mode === 'basic') { const b = e.target.closest('.opt'); if (b && bs.pick[bs.i] === undefined) { bs.pick[bs.i] = +b.dataset.d; render(true); } return; }
   const q = e.target.closest('.q'), b = e.target.closest('button'); if (!q) return;
   if (st.phase % 2) st.sel = q.dataset.id; else if (b) st.ans[q.dataset.id] = +b.dataset.d;
   render();
 });
 $('judge').addEventListener('click', () => {
+  if (st.mode === 'basic') { if (bs.i < lessons.length - 1) { bs.i++; return render(); } bs.i = 0; bs.pick = {}; return $('mode').querySelector('[data-v=quiz]').click(); }
   const r = calc(st);
   if (st.phase === 3) return lastPreset() ? random() : openPreset(+$('presets').value + 1);
   if (st.phase === 1) { st.phase = 2; return render(); }
@@ -387,18 +421,23 @@ $('judge').addEventListener('click', () => {
   render(st.phase === 3);
 });
 $('cmp').addEventListener('click', () => { st.cmp = !st.cmp; render(!st.cmp); });
+const wide = matchMedia('(min-width: 760px)');
+wide.addEventListener('change', () => render());
 function render(enter) {
-  const r = calc(st), quiz = st.mode === 'quiz', help = st.mode === 'help', before = !st.shown || st.cmp;
-  ['mode', 'view', 'fix', 'kind', 'mat'].forEach(id => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st[id])));
+  const r = calc(st), quiz = st.mode === 'quiz', help = st.mode === 'help', basic = st.mode === 'basic', bars = st.shown && st.sel === 'C', two = wide.matches && st.shown && !bars, before = !st.shown || (st.cmp && !two);
+  ['mode', 'fix', 'kind', 'mat'].forEach(id => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st[id])));
   $('work').hidden = help; $('help').hidden = !help;
   $('mat').querySelectorAll('button').forEach(b => { b.disabled = st.kind === 'none' || (st.kind === 'parallel' && b.dataset.v === 'con'); });
   ranges.forEach(([k, , , , , fmt, on]) => { const e = $('r_' + k); e.hidden = !on(st); e.querySelector('input').value = st[k]; e.querySelector('strong').textContent = fmt(st[k]); });
-  $('controls').hidden = $('ranges').hidden = $('res').hidden = quiz;
-  $('quizTop').hidden = $('quiz').hidden = $('judge').hidden = !quiz;
+  $('work').classList.toggle('basic', basic);
+  $('controls').hidden = $('ranges').hidden = $('res').hidden = quiz || basic;
+  $('quizTop').hidden = !quiz; $('quiz').hidden = $('judge').hidden = !quiz && !basic;
+  if (basic) return renderBasic(enter);
   $('cond').innerHTML = condText(st);
-  $('cmp').hidden = !st.shown; $('cmp').textContent = st.cmp ? '変更後へ' : '変更前と比べる'; $('cmp').setAttribute('aria-pressed', !!st.cmp);
-  $('fig').innerHTML = figure(st, before, enter === true);
-  $('legend').innerHTML = legend(st, before);
+  $('cmp').hidden = !st.shown || bars || two; $('cmp').textContent = st.cmp ? '変更後へ' : '変更前と比べる'; $('cmp').setAttribute('aria-pressed', !!st.cmp);
+  $('fig').className = two ? 'two' : '';
+  $('fig').innerHTML = bars ? barFigure(st, enter === true) : two ? `<span class="tag" style="top:2px">変更前</span>${figure({ ...st, kind: 'none', k: 1 }, true)}<span class="tag" style="top:53%">変更後</span>${figure(st, false, enter === true)}` : figure(st, before, enter === true);
+  $('legend').innerHTML = legend(st, before, bars, two);
   const mark = x => `<span class="${cls[dir(x) + 1]}">${word[dir(x) + 1]}</span>`;
   if (!quiz) {
     const rs = rows(st, r), cur = rs.find(x => x.id === st.sel) || rs[2];
@@ -418,6 +457,7 @@ function render(enter) {
   $('judge').textContent = st.phase === 1 ? '次：4つの量を予想する →' : st.phase === 3 ? `${score(st, r)} / 6 正解　${lastPreset() ? 'ランダム出題' : '次の型'}へ →` : left ? `あと ${left} つ選ぶ` : '答え合わせ';
 }
 openPreset(0);
+saved = { ...st, mode: 'quiz', ans: {} };
 </script>
 </body>
 </html>
