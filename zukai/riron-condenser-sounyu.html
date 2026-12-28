@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>コンデンサへの挿入と電界ドリル | 電験3種 学習システム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a; --bg2: #1e293b; --bg3: #263347;
+      --accent: #38bdf8; --text: #e2e8f0; --muted: #64748b; --muted2: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+      --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+      --font: 'Inter','Noto Sans JP',sans-serif;
+      --r-sm: 6px; --r-md: 12px;
+      line-break: strict; overflow-wrap: break-word; word-break: normal;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 0.95rem; line-height: 1.75; min-height: 100vh; }
+    .header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; position: sticky; top: 0; z-index: 10; }
+    .header h1 { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+    .header-sub { font-size: 0.78rem; color: var(--muted2); }
+    .header-back { margin-left: auto; font-size: 0.82rem; color: var(--muted2); text-decoration: none; padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); white-space: nowrap; }
+    .header-back:hover { color: var(--accent); border-color: var(--accent); }
+    .main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+    section { margin-bottom: 36px; }
+    .sec-title { font-size: 0.8rem; font-weight: 700; color: var(--muted2); letter-spacing: 0.08em; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px; }
+    .goal { border-left: 4px solid var(--accent); }
+    .task { border-left: 4px solid var(--yellow); }
+    ul, ol { padding-left: 1.3em; }
+    li { margin: 4px 0; }
+    strong { color: #fff; }
+    .red { color: var(--red); } .green { color: var(--green); } .yellow { color: var(--yellow); } .dim { color: var(--muted2); }
+    .fig { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px; }
+    svg { display: block; width: 100%; height: auto; }
+    svg text { font-family: var(--font); }
+    svg .t { fill: var(--text); font-size: 16px; }
+    svg .t.dim { fill: var(--muted2); }
+    svg .lab { fill: var(--muted2); font-size: 14px; font-weight: 700; }
+    svg .ans { fill: var(--green); font-size: 16px; font-weight: 700; }
+    svg .blank { fill: var(--yellow); font-size: 22px; font-weight: 800; }
+    svg .note { font-size: 15px; font-weight: 700; }
+    svg .note.red { fill: var(--red); }
+    details { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-sm); margin: 8px 0; }
+    details > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--accent); list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::before { content: "▶ "; font-size: 0.75em; }
+    details[open] > summary::before { content: "▼ "; }
+    details > .body { padding: 0 14px 14px; }
+    .answers { display: grid; gap: 6px; }
+    .calc { font-family: 'Inter', monospace; background: var(--bg3); border-radius: var(--r-sm); padding: 12px 14px; overflow-x: auto; }
+    .calc div { white-space: nowrap; }
+    .calc .c { color: var(--muted2); font-family: var(--font); }
+    .warn { color: var(--yellow); }
+    .check li { list-style: none; margin-left: -1.3em; }
+    .check li::before { content: "☐ "; color: var(--accent); }
+    a { color: var(--accent); }
+    code { background: var(--bg3); padding: 1px 6px; border-radius: 4px; font-size: 0.88em; }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div>
+    <h1>コンデンサに誘電体・導体を挿入：ギャップの電界</h1>
+    <div class="header-sub">元の過去問：H30 理論 問2 ／ 作成日 2026-12-28</div>
+  </div>
+  <a class="header-back" href="../index.html">← ダッシュボード</a>
+</header>
+
+<main class="main">
+
+  <section>
+    <div class="sec-title">この図で答えられるようになること</div>
+    <div class="card goal">極板間に誘電体や導体を挿入したとき、<strong>空気ギャップの電界がどう変わるか、なぜそうなるか</strong>を、電位のグラフの傾きで説明できる。</div>
+  </section>
+
+  <section>
+    <div class="sec-title">描き直し課題（先に紙に描く）</div>
+    <div class="card task"><p><strong>紙に「電位のグラフ」を3本描いてから、答えを開く。</strong></p>
+<p>条件：電圧 12 V で一定、極板間隔 4 mm、挿入物の厚さ 2 mm（右の極板に寄せる）。数値は計算しやすいように決めた例。</p>
+<ul><li>挿入前の直線（下の図の破線）</li><li>比誘電率 2 の固体誘電体を挿入した折れ線</li><li>導体を挿入した折れ線</li><li>3本それぞれの、空気ギャップでの傾き（＝電界）</li></ul>
+<p>ヒント：3本とも<strong>左端は 12 V、右端は 0 V</strong>。電圧が一定だから、両端は動かせない。</p></div>
+  </section>
+
+  <section>
+    <div class="sec-title">空欄版の図</div>
+    <div class="fig"><svg viewBox="0 0 380 540" role="img" aria-label="極板間の電位グラフ（空欄版）" xmlns="http://www.w3.org/2000/svg">
+<rect x="204" y="54" width="144" height="216" fill="var(--bg3)"/>
+<text x="132" y="44" class="lab" text-anchor="middle">空気ギャップ</text>
+<text x="276" y="44" class="lab" text-anchor="middle">挿入物（厚さ2mm）</text>
+<line x1="60" y1="54" x2="60" y2="270" stroke="var(--text)" stroke-width="4"/>
+<line x1="348" y1="54" x2="348" y2="270" stroke="var(--text)" stroke-width="4"/>
+<line x1="60" y1="270" x2="348" y2="270" stroke="var(--muted2)" stroke-width="1.5"/>
+<text x="8" y="22" class="lab" text-anchor="start">電位〔V〕</text>
+<text x="50" y="60" class="t" text-anchor="end">12</text>
+<text x="50" y="275" class="t" text-anchor="end">0</text>
+<text x="60" y="292" class="t" text-anchor="middle">0</text>
+<text x="204" y="292" class="t" text-anchor="middle">2</text>
+<text x="348" y="292" class="t" text-anchor="middle">4</text>
+<text x="204" y="312" class="lab" text-anchor="middle">＋極板からの距離〔mm〕</text>
+<polyline points="60,54 348,270" fill="none" stroke="var(--muted2)" stroke-width="3" stroke-dasharray="7 5"/>
+<rect x="8" y="326" width="364" height="30" rx="8" fill="var(--bg2)" stroke="var(--muted2)" stroke-width="1.5"/>
+<text x="20" y="348" class="lab" text-anchor="start">挿入前（破線）：電界 12 ÷ 4 ＝ 3 V/mm</text>
+<rect x="8" y="364" width="364" height="96" rx="8" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="20" y="386" class="lab" text-anchor="start">固体誘電体（比誘電率 2）</text>
+<text x="20" y="412" class="t" text-anchor="start">誘電体内の電界（ギャップの何倍）</text>
+<rect x="282" y="393" width="78" height="25" rx="6" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="321" y="413" class="blank" text-anchor="middle">①</text>
+<text x="20" y="440" class="t" text-anchor="start">ギャップの電界〔V/mm〕</text>
+<rect x="282" y="421" width="78" height="25" rx="6" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="321" y="441" class="blank" text-anchor="middle">②</text>
+<rect x="8" y="468" width="364" height="68" rx="8" fill="var(--bg2)" stroke="var(--yellow)" stroke-width="1.5"/>
+<text x="20" y="490" class="lab" text-anchor="start">導体</text>
+<text x="20" y="516" class="t" text-anchor="start">ギャップの電界〔V/mm〕</text>
+<rect x="282" y="497" width="78" height="25" rx="6" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="321" y="517" class="blank" text-anchor="middle">③</text></svg></div><p class="dim" style="margin:8px 0">折れ線2本を紙に描き、①〜③を埋めてから1つずつ開く。</p><div class="answers"><details><summary>① の答え</summary><div class="body"><strong>1/2 倍（＝1/ε<sub>r</sub>）</strong>。電束密度 D はギャップでも誘電体内でも同じ。D ＝ ε<sub>0</sub>E<sub>1</sub> ＝ ε<sub>0</sub>ε<sub>r</sub>E<sub>r</sub> なので E<sub>r</sub> ＝ E<sub>1</sub>/ε<sub>r</sub>。</div></details><details><summary>② の答え</summary><div class="body"><strong>4 V/mm</strong>。E<sub>1</sub>×2 ＋ (E<sub>1</sub>/2)×2 ＝ 12 より 3E<sub>1</sub> ＝ 12。挿入前の 3 より<strong>強い</strong>。</div></details><details><summary>③ の答え</summary><div class="body"><strong>6 V/mm</strong>。導体内の電界は 0 なので、12 V がすべてギャップ 2 mm にかかる。12 ÷ 2 ＝ 6。挿入前の 3 より<strong>強い</strong>。</div></details></div>
+  </section>
+
+  <section>
+    <div class="sec-title">完成図</div>
+    <details><summary>完成図を開く（紙の図を描き終えてから）</summary><div class="body"><div class="fig"><svg viewBox="0 0 380 540" role="img" aria-label="極板間の電位グラフ（完成図）" xmlns="http://www.w3.org/2000/svg">
+<rect x="204" y="54" width="144" height="216" fill="var(--bg3)"/>
+<text x="132" y="44" class="lab" text-anchor="middle">空気ギャップ</text>
+<text x="276" y="44" class="lab" text-anchor="middle">挿入物（厚さ2mm）</text>
+<line x1="60" y1="54" x2="60" y2="270" stroke="var(--text)" stroke-width="4"/>
+<line x1="348" y1="54" x2="348" y2="270" stroke="var(--text)" stroke-width="4"/>
+<line x1="60" y1="270" x2="348" y2="270" stroke="var(--muted2)" stroke-width="1.5"/>
+<text x="8" y="22" class="lab" text-anchor="start">電位〔V〕</text>
+<text x="50" y="60" class="t" text-anchor="end">12</text>
+<text x="50" y="275" class="t" text-anchor="end">0</text>
+<text x="60" y="292" class="t" text-anchor="middle">0</text>
+<text x="204" y="292" class="t" text-anchor="middle">2</text>
+<text x="348" y="292" class="t" text-anchor="middle">4</text>
+<text x="204" y="312" class="lab" text-anchor="middle">＋極板からの距離〔mm〕</text>
+<polyline points="60,54 348,270" fill="none" stroke="var(--muted2)" stroke-width="3" stroke-dasharray="7 5"/>
+<polyline points="60,54 204,198 348,270" fill="none" stroke="var(--accent)" stroke-width="3" />
+<polyline points="60,54 204,270 348,270" fill="none" stroke="var(--yellow)" stroke-width="3" />
+<circle cx="204" cy="198" r="5" fill="var(--accent)"/>
+<circle cx="204" cy="270" r="5" fill="var(--yellow)"/>
+<text x="212" y="235" class="t" text-anchor="start">4 V</text>
+<text x="212" y="262" class="t" text-anchor="start">0 V</text>
+<rect x="8" y="326" width="364" height="30" rx="8" fill="var(--bg2)" stroke="var(--muted2)" stroke-width="1.5"/>
+<text x="20" y="348" class="lab" text-anchor="start">挿入前（破線）：電界 12 ÷ 4 ＝ 3 V/mm</text>
+<rect x="8" y="364" width="364" height="96" rx="8" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="20" y="386" class="lab" text-anchor="start">固体誘電体（比誘電率 2）</text>
+<text x="20" y="412" class="t" text-anchor="start">誘電体内の電界（ギャップの何倍）</text>
+<text x="358" y="412" class="ans" text-anchor="end">1/2 倍</text>
+<text x="20" y="440" class="t" text-anchor="start">ギャップの電界〔V/mm〕</text>
+<text x="358" y="440" class="ans" text-anchor="end">4</text>
+<rect x="8" y="468" width="364" height="68" rx="8" fill="var(--bg2)" stroke="var(--yellow)" stroke-width="1.5"/>
+<text x="20" y="490" class="lab" text-anchor="start">導体</text>
+<text x="20" y="516" class="t" text-anchor="start">ギャップの電界〔V/mm〕</text>
+<text x="358" y="516" class="ans" text-anchor="end">6</text></svg></div><p style="margin-top:8px">青＝誘電体、黄＝導体、破線＝挿入前。挿入物の中で傾きがゆるくなった分、ギャップの傾きが急になる。</p></div></details>
+  </section>
+
+  <section>
+    <div class="sec-title">検算</div>
+    <details><summary>検算を開く</summary><div class="body"><div class="calc" style="overflow-wrap:anywhere"><div style="white-space:normal"><strong>挿入前</strong>：E ＝ 12/4 ＝ 3 V/mm</div><div style="white-space:normal"><strong>誘電体</strong>：ギャップ 4×2 ＝ 8 V、誘電体内 2×2 ＝ 4 V、合計 12 V ✓</div><div style="white-space:normal"><strong>導体</strong>：ギャップ 6×2 ＝ 12 V、導体内 0 V、合計 12 V ✓</div><div style="white-space:normal">→ どちらも強くなる。<strong class="green">正解 (1)</strong></div></div><p style="margin:14px 0 6px"><strong>条件を変える1：比誘電率を 4 にする</strong></p><div class="calc" style="overflow-wrap:anywhere"><div style="white-space:normal">E<sub>1</sub> ＝ 12/(2 ＋ 2/4) ＝ 4.8 V/mm</div><div style="white-space:normal">比誘電率を大きくするほど 3 → 4 → 4.8 と増え、導体の 6 に近づく</div></div><p style="margin:14px 0 6px"><strong>条件を変える2：充電後に電源を切り離してから挿入する（電荷 Q が一定）</strong></p><div class="calc" style="overflow-wrap:anywhere"><div style="white-space:normal">極板の電荷が変わらないので、ギャップの電界は 3 V/mm のまま（<strong>変わらない</strong>）</div><div style="white-space:normal">代わりに電圧が下がる。誘電体：3×2 ＋ 1.5×2 ＝ 9 V、導体：3×2 ＝ 6 V</div></div><p class="dim" style="margin-top:8px">同じ挿入でも答えが変わる。問題文で最初に「電圧が一定か、電荷が一定か」を探す。</p></div></details>
+  </section>
+
+  <section>
+    <div class="sec-title">自己採点チェックリスト</div>
+    <div class="card"><details><summary>描き終えたら開く</summary><div class="body"><ul class="check"><li>3本とも両端が 12 V と 0 V で一致している</li><li>誘電体の中は「ゆるい傾き」、導体の中は「水平」に描いた</li><li>誘電体・導体のどちらも、ギャップの傾きが破線より急になっている</li><li>「弱くなるのは誘電体の中。ギャップではない」と言える</li><li>「電圧が一定だから」を理由に入れて説明できる</li></ul></div></details></div>
+  </section>
+
+  <section>
+    <div class="sec-title">根拠と要確認事項</div>
+    <div class="card"><ul><li>問題と正解 (1)：H30 理論 問2。使用中の過去問題集（理論07、p.37〜43）の写真で確認</li><li>E ＝ V/d、D ＝ εE、導体内部の電界は 0：同 p.38〜39</li><li>数値例（12 V・4 mm・2 mm）と「条件を変える」2例：このドリル用に作ったもの。計算で確認済み</li><li>端効果は無視（問題文の条件）</li></ul><p style="margin-top:10px">⚠ 要確認：なし</p></div>
+  </section>
+
+  <section>
+    <div class="sec-title">戻る</div>
+    <p><a href="../index.html">← ダッシュボード（index.html）へ戻る</a></p><p class="dim">関連する弱点：<a href="https://github.com/kfurufuru/denken3-study/blob/main/mistakes/weak_points.md">mistakes/weak_points.md</a> の「RI-03 候補」（V 一定と Q 一定の切り替えで迷う）</p>
+  </section>
+
+</main>
+</body>
+</html>
