@@ -844,5 +844,27 @@
     "confidence_pre": null,
     "error_tag": "概念不理解",
     "self_summary": "変圧比の2乗で割る。同じ値は容量のみ"
+  },
+  {
+    "theme_id": "deni-denkai-jikai",
+    "theme": "電位・電界・磁界",
+    "subject": "理論",
+    "date": "2026-12-28",
+    "result": "risky",
+    "attempt": 5,
+    "next_review": "SR1",
+    "memo": "理論H17問2 正解(1)だが『電界は向きがあり電位はスカラー』とぼんやり記憶。確認問題で2電荷の電界を0.36V/m(1個分の値)と回答、正0.576",
+    "patch": "V・Wは符号つきで足すだけ。F・Eは1個分を出した後、向きで分解し、残る成分を個数分足す。",
+    "L1": "VEC",
+    "L2": "TRACK",
+    "phase": "A",
+    "ease_factor": 1.8,
+    "interval_days": 1,
+    "fsrs_stability": 1.3936,
+    "fsrs_difficulty": 9.549,
+    "recall_test_due": null,
+    "confidence_pre": null,
+    "error_tag": "概念不理解",
+    "self_summary": ""
   }
 ]
