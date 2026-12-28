@@ -54,7 +54,7 @@
     @media (min-width: 760px) { #work { flex-direction: row; gap: 20px; } #left { flex: 1.2 1 0; } #right { flex: 1 1 0; justify-content: center; } }
     /* 背の低い画面でも1画面に収める */
     @media (max-height: 700px) and (max-width: 759px) { #r_p { display: none; } }
-    @media (max-height: 650px) and (max-width: 759px) { button, .back, select { height: 30px; } #r_p { display: none; } .rng { height: 26px; } .rng input { height: 24px; } #res button { height: 40px; line-height: 1.25; } #judge { height: 34px; } #fig { min-height: 110px; } #why { font-size: 12px; line-height: 1.4; padding: 4px 8px; min-height: 59px; } .app { gap: 4px; } }
+    @media (max-height: 650px) and (max-width: 759px) { button, .back, select { height: 30px; } #r_p { display: none; } .rng { height: 26px; } .rng input { height: 24px; } #res button { height: 40px; line-height: 1.25; } #judge { height: 34px; } #fig { min-height: 100px; } #why { font-size: 12px; line-height: 1.4; padding: 4px 8px; min-height: 59px; } .app { gap: 4px; } }
   </style>
 </head>
 <body>
@@ -85,7 +85,7 @@
   </div>
   <div id="help">
     <h1 style="font-size:17px">コンデンサ × 誘電体・導体</h1>
-    <h2>どの問題でも、この順に決める</h2>
+    <h2>平行板コンデンサの問題は、この順に決める</h2>
     <div class="card goal">
       <ol>
         <li><strong>動かない量はどれか</strong>：電源につないだままなら V、切り離したなら Q</li>
@@ -106,7 +106,7 @@
     </table></div>
     <h2>図の見方</h2>
     <p>「電位」の図の破線は変更前（空気だけ・4 mm・12 V）。線の<strong>傾きが電界</strong>。</p>
-    <p>⊕⊖は電荷、矢印は電気力線（または電束）。数は強さの目安で、端数は丸め、多いときは全体を減らして描く。正確な値は図の数字を見る。</p>
+    <p>⊕⊖は電荷、矢印は電気力線（または電束）。個数と本数は端数を丸めた目安。正確な値は図の数字を見る。</p>
     <p>白抜きの⊕⊖は、挿入物の表面に現れた電荷。導体では静電誘導、誘電体では誘電分極による。電気力線の一部（導体では全部）がここで終わるので、挿入物の中の電界は弱く（導体では 0 に）なる。</p>
     <h2>根拠と適用範囲</h2>
     <div class="card"><ul>
@@ -139,6 +139,8 @@ const f = x => String(+x.toFixed(2));
 const dir = x => Math.abs(x - 1) < 1e-9 ? 0 : x > 1 ? 1 : -1;
 const word = ['減る', '同じ', '増える'], cls = ['down', 'same', 'up'];
 
+// 表示した数字どうしで割り切れなければ ≒ にする
+const div = (a, b, x) => `${f(a)} ÷ ${f(b)} ${Math.abs(+f(a) / +f(b) - +f(x)) < 1e-9 ? '＝' : '≒'} ${f(x)} V/mm`;
 function reasons(s, r) {
   const ser = s.kind === 'series', par = s.kind === 'parallel', con = ser && s.mat === 'con';
   const gapChange = s.k !== 1, more = [];
@@ -149,9 +151,9 @@ function reasons(s, r) {
   const C = (more.join('。') || '何も変えていない') + '。C＝εS/d で決まる';
   const other = s.fix === 'V' ? 'V が一定なので、Q＝CV より Q は C に比例する' : 'Q が一定なので、V＝Q/C より V は C に反比例する';
   let E;
-  if (s.fix === 'V') E = ser ? `一定の 12 V を、空気 ${f(r.deff)} mm 分で受け持つ：12 ÷ ${f(r.deff)} ＝ ${f(r.E1 * 3)} V/mm`
-    : `E＝V/d：12 ÷ ${f(r.d)} ＝ ${f(r.E1 * 3)} V/mm。${par ? '並列なので、どこでも同じ V が同じ間隔にかかる' : ''}`;
-  else E = par ? `Q が一定で C が変わるので V が ${f(r.V * 12)} V になる。E＝V/d：${f(r.V * 12)} ÷ ${f(r.d)} ＝ ${f(r.E1 * 3)} V/mm`
+  if (s.fix === 'V') E = ser ? `一定の 12 V を、空気 ${f(r.deff)} mm 分で受け持つ：${div(12, r.deff, r.E1 * 3)}`
+    : `E＝V/d：${div(12, r.d, r.E1 * 3)}。${par ? '並列なので、どこでも同じ V が同じ間隔にかかる' : ''}`;
+  else E = par ? `Q が一定で C が変わるので V が ${f(r.V * 12)} V になる。E＝V/d：${div(r.V * 12, r.d, r.E1 * 3)}`
     : '極板の電荷も面積も同じなので、D＝Q/S が同じ。空気部分では E＝D/ε₀ も同じ';
   const W = s.fix === 'V' ? 'V が一定なので W＝½CV²。C に比例する' : 'Q が一定なので W＝Q²/(2C)。C に反比例する';
   return { C, other, E, W };
@@ -243,12 +245,14 @@ function figure(s, r, shown) {
   if (ser) o += `<rect x="${a}" y="${TOP}" width="${b - a}" height="${H}" ${box}/>` + T(Math.max(x0 + 28, Math.min((a + b) / 2, xr - 28)), 16, item, 'lab', 'middle');
   if (par) o += `<rect x="${x0}" y="${ys}" width="${w}" height="${BOT - ys}" ${box}/>`;
   if (!shown) return o + T(ser ? (x0 + a) / 2 : x0 + w / 2, 96, '？', 'blank', 'middle') + '</svg>';
-  const dens = Math.min(5, H / 13 / Math.max(r.D1, par ? r.Di : 0));   // 変更前で5個。詰まりすぎるときは全体を同じ割合で減らす
-  const cnt = (d, h) => Math.max(1, Math.round(dens * d * h / H)), inside = n => con ? 0 : E ? Math.max(1, Math.round(n / s.er)) : n, col = E ? 'yellow' : 'green';
-  if (ser) { const n = cnt(r.D1, H); return o + band(x0, xr, TOP, BOT, a, b, n, inside(n), col) + below() + '</svg>'; }
-  if (ys - TOP > 1) { const n = cnt(r.D1, ys - TOP); o += band(x0, xr, TOP, ys, x0, xr, n, n, col); }
-  if (!par) return o + below() + '</svg>';
-  const n = cnt(r.Di, H * s.a); o += band(x0, xr, ys, BOT, x0, xr, n, inside(n), col);
+  // 電荷の個数：変更前で4個。端数は丸めるが、全体の増減の向き（Q が増えた・同じ・減った）は必ず合わせる
+  const same = dir(r.Q) === 0, c = same ? 1 : Math.min(1, H / 7 / (4 * Math.max(r.D1, par ? r.Di : 0)));
+  const P = same ? 4 : r.Q > 1 ? Math.max(5, Math.round(4 * c * r.Q)) : Math.max(1, Math.min(3, Math.round(4 * r.Q)));
+  const col = E ? 'yellow' : 'green';
+  if (!par) return o + band(x0, xr, TOP, BOT, ser ? a : x0, ser ? b : xr, P, con ? 0 : ser && E ? Math.max(1, Math.round(P / s.er)) : P, col) + below() + '</svg>';
+  const nAir = s.a < 1 ? Math.max(1, Math.round(4 * c * r.D1 * (1 - s.a))) : 0, nDie = Math.max(1, P - nAir);
+  if (nAir) o += band(x0, xr, TOP, ys, x0, xr, nAir, nAir, col);
+  o += band(x0, xr, ys, BOT, x0, xr, nDie, E ? Math.min(nDie, Math.max(1, Math.round(4 * c * r.E1 * s.a))) : nDie, col);
   const side = (y1, y2, name, v) => y2 - y1 < 16 ? '' : y2 - y1 < 38 ? T(xr + 22, (y1 + y2) / 2 + 6, v, vc) : T(xr + 22, (y1 + y2) / 2 - 3, name, 'sm') + T(xr + 22, (y1 + y2) / 2 + 15, v, vc);
   return o + side(TOP, ys, '空気', va) + side(ys, BOT, '誘電体', vi) + '</svg>';
 }
@@ -263,11 +267,13 @@ const presets = [
   ['間隔を広げる・V一定', { fix: 'V', kind: 'none', k: 1.5 }],
   ['間隔を広げる・Q一定', { fix: 'Q', kind: 'none', k: 1.5 }]];
 const pick = a => a[Math.floor(Math.random() * a.length)];
+let saved = null;
+function openPreset(i) { $('presets').value = String(i); load(presets[i][1]); }
 function load(p) { Object.assign(st, { kind: 'none', mat: 'die', er: 3, t: .5, a: .5, k: 1, p: 1, ans: {}, sel: 'C', shown: false }, p); render(); }
 function random() {
   $('presets').value = '';
   const kind = pick(['series', 'series', 'parallel', 'none']);
-  load({ fix: pick(['V', 'Q']), kind, mat: kind === 'series' ? pick(['die', 'con']) : 'die', er: pick([2, 3, 4, 5]), t: pick([.25, .5, .7]), a: pick([.25, .5, .75, 1]), k: kind === 'none' ? pick([.5, 1.5]) : 1 });
+  load({ fix: pick(['V', 'Q']), kind, mat: kind === 'series' ? pick(['die', 'con']) : 'die', er: pick([2, 3, 4, 5]), t: pick([.25, .5, .7]), a: pick([.5, 1]), k: kind === 'none' ? pick([.5, 1.5]) : 1 });
 }
 const ranges = [
   ['er', '比誘電率', 1, 10, .5, v => f(v), s => s.kind !== 'none' && s.mat === 'die'],
@@ -282,9 +288,11 @@ $('presets').addEventListener('change', e => load(presets[e.target.value][1]));
 $('rand').addEventListener('click', random);
 ['mode', 'view', 'fix', 'kind', 'mat'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  const was = st[id]; st[id] = b.dataset.v;
+  const was = st[id];
+  if (id === 'mode' && was === 'quiz') saved = { ...st, ans: { ...st.ans } };
+  st[id] = b.dataset.v;
   if (st.kind === 'parallel') st.mat = 'die';
-  if (id === 'mode' && was !== st.mode) { if (st.mode === 'play') st.shown = true; if (st.mode === 'quiz') { $('presets').value = '0'; return load(presets[0][1]); } }
+  if (id === 'mode' && was !== st.mode) { if (st.mode === 'play') st.shown = true; if (st.mode === 'quiz') Object.assign(st, saved); }
   render();
 }));
 $('res').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.sel = b.dataset.id; render(); } });
@@ -294,17 +302,20 @@ $('quiz').addEventListener('click', e => {
   render();
 });
 $('judge').addEventListener('click', () => {
-  if (st.shown) return random();
-  st.shown = true; const miss = rows(st, calc(st)).find(x => st.ans[x.id] !== dir(x.x)); st.sel = miss ? miss.id : 'C'; render();
+  const no = $('presets').value;
+  if (st.shown) return no !== '' && +no < presets.length - 1 ? openPreset(+no + 1) : random();
+  st.shown = true;
+  if (no !== '') { const ok = rows(st, calc(st)).filter(x => st.ans[x.id] === dir(x.x)).length; $('presets').selectedOptions[0].textContent = `${ok === 4 ? '○' : '×'} 型${+no + 1}：${presets[no][0]}（${ok}/4）`; }
+  const miss = rows(st, calc(st)).find(x => st.ans[x.id] !== dir(x.x)); st.sel = miss ? miss.id : 'C'; render();
 });
-function legend(s) {
+function legend(s, r) {
   const con = s.mat === 'con' && s.kind === 'series', it = con ? '導体' : '誘電体';
   if (s.view === 'C') return '空気の部分と挿入物を、別々のコンデンサとして描いた図';
   if (s.view === 'P') return s.shown ? '<b class="y">太線</b>＝電位。<b class="y">下の数字</b>＝線の傾き＝電界〔V/mm〕。<br>破線＝変更前（空気だけ）' : '破線＝変更前の電位。答え合わせをすると、変更後の線が出る';
   if (!s.shown) return '答え合わせをすると、電荷と電気力線が図に出る';
-  const line = s.view === 'E' ? '<b class="y">→</b>電気力線　<b class="y">数字</b>＝電界〔V/mm〕' : '<b class="g">→</b>電束　<b class="g">数字</b>＝電束密度（変更前の何倍か）';
-  const hol = s.kind !== 'none' && (con || s.view === 'E') ? `白抜き＝${it}の表面に現れた電荷（線はここで途切れる）` : '';
-  return `<b class="p">⊕</b><b class="m">⊖</b>電荷　${line}<br>${hol}`;
+  const line = s.view === 'E' ? '<b class="y">→</b>電気力線　<b class="y">数字</b>＝電界〔V/mm〕' : '<b class="g">→</b>電束　<b class="g">数字</b>＝電束密度（前の何倍）';
+  const hol = s.kind !== 'none' && (con || s.view === 'E') ? `白抜き＝${it}の表面の電荷` : '';
+  return `<b class="p">⊕</b><b class="m">⊖</b>電荷　${line}<br>${hol ? hol + '。' : ''}Q は前の <b>${f(r.Q)} 倍</b>（個数は目安）`;
 }
 function render() {
   const r = calc(st), quiz = st.mode === 'quiz', help = st.mode === 'help', rs = rows(st, r), cur = rs.find(x => x.id === st.sel);
@@ -316,7 +327,7 @@ function render() {
   $('quizTop').hidden = $('quiz').hidden = $('judge').hidden = !quiz;
   $('cond').innerHTML = condText(st);
   $('fig').innerHTML = figure(st, r, st.shown);
-  $('legend').innerHTML = legend(st);
+  $('legend').innerHTML = legend(st, r);
   const mark = x => `<span class="${cls[dir(x) + 1]}">${word[dir(x) + 1]}</span>`;
   $('why').innerHTML = st.shown ? `<strong>${cur.name}：${f(cur.x)} 倍（${mark(cur.x)}）</strong><br>${cur.why}` : '<strong>考える順</strong>：①動かない量は V か Q か → ②直列か並列か → ③直列は D、並列は E が共通';
   if (!quiz) { $('res').innerHTML = rs.map(x => `<button data-id="${x.id}" aria-pressed="${x.id === st.sel}">${x.sh}<br>${f(x.x)}倍 <span class="${cls[dir(x.x) + 1]}">${'↓＝↑'[dir(x.x) + 1]}</span></button>`).join(''); return; }
@@ -326,10 +337,9 @@ function render() {
   }).join('');
   const n = Object.keys(st.ans).length;
   $('judge').disabled = !st.shown && n < 4;
-  $('judge').textContent = st.shown ? `${rs.filter(x => st.ans[x.id] === dir(x.x)).length} / 4 正解　次の問題へ →` : n < 4 ? `あと ${4 - n} つ選ぶ` : '答え合わせ';
+  $('judge').textContent = st.shown ? `${rs.filter(x => st.ans[x.id] === dir(x.x)).length} / 4 正解　${$('presets').value !== '' && +$('presets').value < presets.length - 1 ? '次の型へ' : 'ランダム出題へ'} →` : n < 4 ? `あと ${4 - n} つ選ぶ` : '答え合わせ';
 }
-$('presets').value = '0';
-load(presets[0][1]);
+openPreset(0);
 </script>
 </body>
 </html>
