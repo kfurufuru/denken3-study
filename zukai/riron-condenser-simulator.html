@@ -66,6 +66,10 @@
     .q .seg button { flex: 1 1 0; }
     .q button.good { box-shadow: inset 0 0 0 2px var(--green); color: var(--text); }
     .q button.bad { background: #6b2a2a !important; color: #fff; }
+    .tr { grid-template-columns: 1fr 44px 48px 72px; gap: 4px; font-size: 13px; cursor: pointer; border-bottom-color: var(--line); border-radius: 0; white-space: nowrap; min-height: 20px; }
+    .tr[data-sel="1"] { border-radius: 9px; } .tr > span:not(:first-child) { text-align: right; padding-right: 4px; font-variant-numeric: tabular-nums; }
+    .tr.fix { cursor: default; color: var(--muted2); } .tr.th { cursor: default; font-size: 11px; color: var(--muted2); min-height: 16px; max-height: 24px; }
+    #res.tbl { display: flex; flex-direction: column; min-height: 200px; padding: 4px 6px; }
     #why { background: var(--card); border-left: 3px solid var(--accent); border-radius: 4px 9px 9px 4px; padding: 5px 10px; font-size: 13px; line-height: 1.45; min-height: 68px; }
     .basic #why { min-height: 87px; }
     #judge { background: var(--accent); color: #0b1220; height: 42px; font-size: 14.5px; font-weight: 700; border-radius: 10px; }
@@ -76,6 +80,7 @@
     #help ol, #help ul { padding-left: 1.4em; } #help a { color: var(--accent); }
     table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
     @media (min-width: 760px) { #work { flex-direction: row; gap: 24px; max-height: 620px; } #left { flex: 1.25 1 0; } #right { flex: 1 1 0; justify-content: center; } }
+    @media (min-width: 760px) { #quiz { min-height: 200px; } .tr { grid-template-columns: 1fr 64px 64px 88px; font-size: 14px; } .tr.th { font-size: 12px; } }
     @media (max-height: 700px) and (max-width: 759px) { #r_p { display: none; } }
     /* 背の低い画面でも1画面に収める */
     @media (max-height: 650px) and (max-width: 759px) { .app { gap: 4px; padding: 2px 10px 4px; } #work { gap: 4px; } #right { gap: 4px; } #mode button { height: 30px; } .seg button { height: 26px; } select, #rand { height: 28px; } #quiz { min-height: 129px; gap: 1px; } .rng { height: 25px; } .rng input { height: 24px; } #res button { height: 38px; line-height: 1.25; } #judge { height: 34px; } #fig { min-height: 92px; } #cond { font-size: 13px; } #why { font-size: 12px; line-height: 1.4; padding: 3px 9px; min-height: 57px; } .basic #why { min-height: 74px; } .opt { min-height: 36px; } }
@@ -153,6 +158,17 @@ const $ = id => document.getElementById(id);
 const st = { mode: 'basic', sel: 'C', fix: 'V', kind: 'series', mat: 'die', er: 3, t: 0.5, p: 1, a: 0.5, k: 1, shown: true, ans: {}, phase: 0, cmp: false };
 
 // 変更前を 1 とした比で計算する（E1: 空気部分の電界、Ei: 挿入物の中の電界、deff: 空気に換算した間隔〔mm〕）
+// 変更前と変更後の値。V と E は実際の値、C・Q・W は変更前を1とした比
+const unit = { V: 12, E: 3 };
+const pair = (key, x) => [unit[key] || 1, n1(x * (unit[key] || 1))];
+function table(s, r, sel, ans) {
+  const rs = rows(s, r), fixed = s.fix === 'V' ? { name: '電圧 V', key: 'V' } : { name: '電荷 Q', key: 'Q' };
+  const cells = (key, x, keep) => { const [a, b] = pair(key, x), c = cls[dir(x) + 1]; return `<span>${a}</span><span class="${c}">${b}</span><span class="${c}">${keep ? '一定' : `${f(x)}倍 ${'↓＝↑'[dir(x) + 1]}`}</span>`; };
+  const list = rs.map(q => `<div class="q tr" data-id="${q.id}" role="button" tabindex="0" data-sel="${q.id === sel ? 1 : 0}"><span>${ans ? (ans[q.id] === 1 - dir(q.x) ? '<span class="same">○</span> ' : '<span class="up">×</span> ') : ''}${q.name}</span>${cells(q.id === 'o' ? q.sh : q.id, q.x)}</div>`);
+  list.unshift(`<div class="q tr fix"><span>${fixed.name}</span>${cells(fixed.key, 1, true)}</div>`);
+  if (wide.matches && s.kind === 'series') list.splice(4, 0, `<div class="q tr fix"><span>${s.mat === 'con' ? '導体' : '誘電体'}の中の電界</span>${cells('E', r.Ei)}</div>`);
+  return `<div class="q tr th"><span>C・Q・W は前を1とした比</span><span>変更前</span><span>変更後</span><span>倍率</span></div>${list.join('')}`;
+}
 function calc(s) {
   const inv = s.mat === 'con' ? 0 : 1 / s.er, d = D0 * s.k;
   let C, deff = d;
@@ -348,7 +364,7 @@ $('rand').addEventListener('click', random);
   if (id === 'mode' && was !== st.mode) { if (st.mode === 'play') { st.shown = true; st.cmp = false; } if (st.mode === 'quiz') Object.assign(st, saved); }
   render();
 }));
-$('res').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.sel = b.dataset.id; render(); } });
+$('res').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { st.sel = b.dataset.id; render(); } });
 function legend(s, before, bars, two) {
   const con = s.mat === 'con' && s.kind === 'series', it = con ? '導体' : '誘電体', press = '項目を押すと、図と理由が切り替わる';
   if (bars) return (s.kind === 'parallel' ? `比誘電率 ${f(s.er)} の誘電体は、面積が ${f(s.er)} 倍の空気と同じ` : s.kind === 'none' ? '間隔が長いほど C は小さい' : con ? '導体の中は電圧がかからないので、距離 0 と同じ' : `比誘電率 ${f(s.er)} の誘電体は、厚さが 1/${f(s.er)} の空気と同じ`) + '<br>' + press;
@@ -380,7 +396,7 @@ const lessons = [
     why: '分子がそろうと、中の⊕⊖は隣どうしで打ち消し合い、両端の⊖と⊕だけが残る。電気力線は⊖で終わるので、通り抜ける線が減る。だから誘電体の中の電界は弱い。' },
   { q: '誘電体の代わりに、導体（金属）を入れると、導体の中の電界は？', pre: () => figure({ ...B, mat: 'con' }, true), post: () => figure({ ...B, mat: 'con' }, false, true), ans: 0,
     opts: ['0 になる', '誘電体と同じくらい弱くなる', '強くなる'],
-    why: '導体の中の電子は自由に動ける。電界が残っていれば電子がさらに動くので、電界が 0 になるまで表面に集まる。線は全部、表面の⊖で終わる。' },
+    why: '導体の中の電子は自由に動ける。電界が残っていれば電子がさらに動くので、電界が 0 になるまで、左の面に⊖が集まり、右の面に⊕が残る。これが静電誘導。線は全部、表面の⊖で終わる。' },
   { q: '電源につないだまま誘電体を入れる。極板の電荷は？', pre: () => figure(B, true), post: () => figure(B, false, true), ans: 0,
     opts: ['増える', '変わらない', '減る'],
     why: '誘電体の表面の⊖が、＋極の⊕の働きを一部打ち消す。12 V を保つために、電源が⊕を追加する。同じ電圧でためられる電荷が増える＝静電容量 C が増える。' }];
@@ -401,10 +417,11 @@ const score = (s, r) => [...basics(s), ...rows(s, r).map(x => ({ id: x.id, ans: 
 const lastPreset = () => $('presets').value === '' || +$('presets').value >= presets.length - 1;
 $('quiz').addEventListener('click', e => {
   if (st.mode === 'basic') { const b = e.target.closest('.opt'); if (b && bs.pick[bs.i] === undefined) { bs.pick[bs.i] = +b.dataset.d; render(true); } return; }
-  const q = e.target.closest('.q'), b = e.target.closest('button'); if (!q) return;
+  const q = e.target.closest('.q'), b = e.target.closest('button'); if (!q || !q.dataset.id) return;
   if (st.phase % 2) st.sel = q.dataset.id; else if (b) st.ans[q.dataset.id] = +b.dataset.d;
   render();
 });
+['quiz', 'res'].forEach(id => $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.tr')) { e.preventDefault(); e.target.click(); } }));
 $('judge').addEventListener('click', () => {
   if (st.mode === 'basic') { if (bs.i < lessons.length - 1) { bs.i++; return render(); } bs.i = 0; bs.pick = {}; return $('mode').querySelector('[data-v=quiz]').click(); }
   const r = calc(st);
@@ -441,16 +458,17 @@ function render(enter) {
   const mark = x => `<span class="${cls[dir(x) + 1]}">${word[dir(x) + 1]}</span>`;
   if (!quiz) {
     const rs = rows(st, r), cur = rs.find(x => x.id === st.sel) || rs[2];
-    $('res').innerHTML = rs.map(x => `<button data-id="${x.id}" aria-pressed="${x === cur}">${x.sh}<br>${f(x.x)}倍 <span class="${cls[dir(x.x) + 1]}">${'↓＝↑'[dir(x.x) + 1]}</span></button>`).join('');
+    $('res').className = wide.matches ? 'tbl' : '';
+    $('res').innerHTML = wide.matches ? table(st, r, cur.id) : rs.map(x => `<button data-id="${x.id}" aria-pressed="${x === cur}">${x.sh} <span class="${cls[dir(x.x) + 1]}">${'↓＝↑'[dir(x.x) + 1]}</span><br>${pair(x.id === 'o' ? x.sh : x.id, x.x).join(' → ')}</button>`).join('');
     $('why').innerHTML = `<strong>${cur.name}：${f(cur.x)} 倍（${mark(cur.x)}）</strong><br>${cur.why}`;
     return;
   }
   const done = st.phase % 2 === 1, qs = questions(st, r), cur = qs.find(q => q.id === st.sel) || qs[0], left = qs.filter(q => st.ans[q.id] === undefined).length;
-  $('quiz').innerHTML = qs.map(q => {
+  $('quiz').innerHTML = st.phase === 3 ? table(st, r, cur.id, st.ans) : qs.map(q => {
     const m = st.ans[q.id];
     return `<div class="q" data-id="${q.id}" data-sel="${done && q === cur ? 1 : 0}"><span>${done ? (m === q.ans ? '<span class="same">○</span> ' : '<span class="up">×</span> ') : ''}${q.name}</span><div class="seg">${q.opts.map((t, d) => `<button data-d="${d}" aria-pressed="${m === d}" class="${done ? (d === q.ans ? 'good' : m === d ? 'bad' : '') : ''}">${t}</button>`).join('')}</div></div>`;
   }).join('');
-  $('why').innerHTML = done ? `<strong>${cur.name.replace('？', '')}：${cur.x === undefined ? cur.opts[cur.ans] : `${f(cur.x)} 倍（${mark(cur.x)}）`}</strong><br>${cur.why}`
+  $('why').innerHTML = done ? `<strong>${cur.name.replace('？', '')}：${cur.x === undefined ? cur.opts[cur.ans] : `${f(cur.x)} 倍（${mark(cur.x)}）`}${done && cur.x !== undefined && st.ans[cur.id] !== undefined && st.ans[cur.id] !== cur.ans ? `　予想は「${cur.opts[st.ans[cur.id]]}」` : ''}</strong><br>${cur.why}`
     : st.phase === 0 ? '<strong>ステップ1：問題文と図から読み取る</strong><br>図は変更前。点線の枠の変更を加えた<strong>後</strong>の姿で答える'
     : `<strong>ステップ2：変更前と比べて予想する</strong><br>${st.fix === 'V' ? 'V が一定' : 'Q が一定'}${['・直列', '・並列', ''][basics(st)[1].ans]}。C → ${st.fix === 'V' ? 'Q' : 'V'} → E → W の順に考える`;
   $('judge').disabled = !done && left > 0;
