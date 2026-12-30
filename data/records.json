@@ -866,5 +866,27 @@
     "confidence_pre": null,
     "error_tag": "概念不理解",
     "self_summary": ""
+  },
+  {
+    "theme_id": "denki-rikisen",
+    "theme": "電気力線の性質・ガウスの法則",
+    "subject": "理論",
+    "date": "2026-12-30",
+    "result": "ok",
+    "attempt": 1,
+    "next_review": "SR2",
+    "memo": "理論H19問3 正解(4)。確認4問も正解（εr=2で力線8本・電荷と電束は不変／A,B一括で差し引き8本、B=−16ε₀なら0本）。理由の言語化は未確認",
+    "patch": "力線はQ/ε本で媒質により変わる。電束はQのまま。囲んだ面の差し引き本数=中の電荷の合計÷ε。",
+    "L1": "",
+    "L2": "",
+    "phase": "",
+    "ease_factor": 2.6,
+    "interval_days": 2,
+    "fsrs_stability": 2.3065,
+    "fsrs_difficulty": 2.1181,
+    "recall_test_due": "2027-01-02",
+    "confidence_pre": null,
+    "error_tag": "該当なし",
+    "self_summary": ""
   }
 ]
