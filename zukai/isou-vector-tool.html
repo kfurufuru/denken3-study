@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>位相とベクトルの練習ツール | 電験3種 学習システム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a; --bg2: #1e293b; --bg3: #263347;
+      --accent: #38bdf8; --text: #e2e8f0; --muted: #64748b; --muted2: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+      --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+      --font: 'Inter','Noto Sans JP',sans-serif;
+      --r-sm: 6px; --r-md: 12px;
+      line-break: strict; overflow-wrap: break-word; word-break: normal;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 0.95rem; line-height: 1.75; min-height: 100vh; }
+    .header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; position: sticky; top: 0; z-index: 10; }
+    .header h1 { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+    .header-sub { font-size: 0.78rem; color: var(--muted2); }
+    .header-back { margin-left: auto; font-size: 0.82rem; color: var(--muted2); text-decoration: none; padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); white-space: nowrap; }
+    .header-back:hover { color: var(--accent); border-color: var(--accent); }
+    .main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+    section { margin-bottom: 36px; }
+    .sec-title { font-size: 0.8rem; font-weight: 700; color: var(--muted2); letter-spacing: 0.08em; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px; }
+    .goal { border-left: 4px solid var(--accent); }
+    .task { border-left: 4px solid var(--yellow); }
+    ul, ol { padding-left: 1.3em; }
+    li { margin: 4px 0; }
+    strong { color: #fff; }
+    .red { color: var(--red); } .green { color: var(--green); } .yellow { color: var(--yellow); } .dim { color: var(--muted2); }
+    .fig { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px; }
+    svg { display: block; width: 100%; height: auto; }
+    svg text { font-family: var(--font); }
+    svg .t { fill: var(--text); font-size: 16px; }
+    svg .t.dim { fill: var(--muted2); }
+    svg .lab { fill: var(--muted2); font-size: 14px; font-weight: 700; }
+    svg .ans { fill: var(--green); font-size: 16px; font-weight: 700; }
+    svg .blank { fill: var(--yellow); font-size: 22px; font-weight: 800; }
+    svg .note { font-size: 15px; font-weight: 700; }
+    svg .note.red { fill: var(--red); }
+    details { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-sm); margin: 8px 0; }
+    details > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--accent); list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::before { content: "▶ "; font-size: 0.75em; }
+    details[open] > summary::before { content: "▼ "; }
+    details > .body { padding: 0 14px 14px; }
+    .answers { display: grid; gap: 6px; }
+    .calc { font-family: 'Inter', monospace; background: var(--bg3); border-radius: var(--r-sm); padding: 12px 14px; overflow-x: auto; }
+    .calc div { white-space: nowrap; }
+    .calc .c { color: var(--muted2); font-family: var(--font); }
+    .warn { color: var(--yellow); }
+    .check li { list-style: none; margin-left: -1.3em; }
+    .check li::before { content: "☐ "; color: var(--accent); }
+    a { color: var(--accent); }
+    code { background: var(--bg3); padding: 1px 6px; border-radius: 4px; font-size: 0.88em; }
+    .header { position: static; }
+    [hidden] { display: none !important; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+    .tabs button { flex: 1; }
+    button { background: var(--bg3); color: var(--text); border: 1px solid rgba(255,255,255,.16); border-radius: var(--r-sm); padding: 9px 12px; font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .tabs button[aria-selected="true"] { background: var(--accent); color: #0f172a; font-weight: 700; }
+    .row { display: grid; grid-template-columns: 7.2em 1fr 3.6em; align-items: center; gap: 8px; margin: 6px 0; }
+    .row input { width: 100%; height: 32px; accent-color: var(--accent); }
+    .row output { text-align: right; font-weight: 700; color: #fff; }
+    .say { margin: 10px 0; }
+    .small { font-size: .85rem; }
+    .missions { list-style: none; padding: 0; }
+    .mission { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .mission .fb { grid-column: 1 / -1; font-size: .9rem; } .mission .fb:empty { display: none; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th, td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: right; font-size: .92rem; } th:first-child { text-align: left; }
+    select { width: 100%; background: var(--bg3); color: var(--text); border: 1px solid rgba(255,255,255,.16); border-radius: var(--r-sm); padding: 9px; font: inherit; }
+    .choices { display: grid; gap: 8px; margin: 14px 0; } .choices button { text-align: left; }
+    .choices button:disabled { cursor: default; color: var(--muted2); } .choices button.ok:disabled { border-color: var(--green); color: #fff; } .choices button.ng:disabled { border-color: var(--red); color: #fff; }
+    #qans p { margin: 8px 0; } #qfig { margin-top: 12px; } #next { margin-top: 12px; } tbody th, thead th:first-child { white-space: nowrap; }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div>
+    <h1>位相とベクトルの練習ツール</h1>
+    <div class="header-sub">交流の波形と回転する矢印を、動かして・判定して・解く</div>
+  </div>
+  <a class="header-back" href="../index.html">← ダッシュボード</a>
+</header>
+
+<main class="main">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="tab-a" aria-selected="true">1 位相</button>
+    <button type="button" role="tab" data-tab="tab-b" aria-selected="false">2 合成</button>
+    <button type="button" role="tab" data-tab="tab-c" aria-selected="false">3 練習</button>
+  </div>
+
+  <div id="tab-a" role="tabpanel">
+    <section>
+      <div class="sec-title">位相＝山が来る時刻のずれ</div>
+      <p style="margin-bottom:10px">矢印は反時計回りに回る。<strong>長さが最大値、高さが瞬時値</strong>で、高さを右へ写すと波形になる。灰色が電圧 e、青が電流 i。</p>
+      <div class="fig"><svg id="fig1" viewBox="0 0 380 190" role="img" aria-label="電圧と電流の矢印と波形"></svg></div>
+      <p class="say" id="say1"></p>
+      <div class="row"><label for="p1">i の位相</label><input type="range" id="p1" min="-180" max="180" step="15" value="0"><output id="p1v" for="p1"></output></div>
+      <div class="row"><label for="t1">時刻 ωt</label><input type="range" id="t1" min="0" max="360" step="5" value="45"><output id="t1v" for="t1"></output></div>
+      <button type="button" id="play1">▶ 回す</button>
+    </section>
+    <section>
+      <div class="sec-title">課題（動かす前に、波形が左右どちらへ動くか予想する）</div>
+      <ul class="missions" id="m1"></ul>
+    </section>
+  </div>
+
+  <div id="tab-b" role="tabpanel" hidden>
+    <section>
+      <div class="sec-title">RLC並列：3つの電流を合成する</div>
+      <p style="margin-bottom:10px">矢印をつないだ先端までが、合成 i（緑）。スライダーは各電流の<strong>最大値</strong>。</p>
+      <div class="fig"><svg id="fig2" viewBox="0 0 380 190" role="img" aria-label="合成電流の矢印と波形"></svg></div>
+      <table><thead><tr><th>電流</th><th>最大値〔A〕</th><th>位相</th><th>瞬時値〔A〕</th></tr></thead><tbody id="tab2"></tbody></table>
+      <p class="dim small">ωt を動かすと、変わるのは瞬時値だけ。最大値と位相は変わらない。<br>瞬時値は上から足せば合成 i になる。最大値はそのまま足せない。i_L と i_C の最大値は、逆向きなので引き算（15 A と 5 A なら 10 A）。</p>
+      <div class="row"><label for="t2">時刻 ωt</label><input type="range" id="t2" min="0" max="360" step="5" value="0"><output id="t2v" for="t2"></output></div>
+      <div class="row"><label for="ir" style=color:var(--accent)>i_R の最大値</label><input type="range" id="ir" min="0" max="20" step="1" value="10"><output id="irv" for="ir"></output></div>
+      <div class="row"><label for="il" style=color:#fb7185>i_L の最大値</label><input type="range" id="il" min="0" max="20" step="1" value="15"><output id="ilv" for="il"></output></div>
+      <div class="row"><label for="ic" style=color:#facc15>i_C の最大値</label><input type="range" id="ic" min="0" max="20" step="1" value="5"><output id="icv" for="ic"></output></div>
+      <p style="margin:8px 0"><label><input type="checkbox" id="split"> i_L（太い赤）と i_C（細い黄）を分けて表示</label></p>
+      <button type="button" id="play2">▶ 回す</button>
+    </section>
+    <section>
+      <div class="sec-title">課題（値を予想してから動かす）</div>
+      <ul class="missions" id="m2"></ul>
+    </section>
+  </div>
+
+  <div id="tab-c" role="tabpanel" hidden>
+    <section>
+      <div class="sec-title">練習（間違えた種類が多めに出る）</div>
+      <select id="kind" aria-label="問題の種類"><option value="mix">4種類をまぜる</option><option value="phase">波形から位相を読む</option><option value="height">矢印から瞬時値を読む</option><option value="sum">合成の最大値と位相</option><option value="inst">ある時刻の瞬時値</option></select>
+      <div class="card" style="margin-top:12px">
+        <p id="qtext"></p>
+        <div class="fig" id="qfig"></div>
+        <div class="choices" id="choices"></div>
+        <div id="qans" aria-live="polite"></div>
+        <button type="button" id="next" hidden>次の問題 →</button>
+      </div>
+    </section>
+    <section>
+      <div class="sec-title">この画面での成績（正解 / 出題）</div>
+      <table><tbody id="score"></tbody></table>
+      <p class="dim small">成績はページを閉じると消える。学習記録（records.json）には書き込まない。</p>
+    </section>
+  </div>
+
+  <section>
+    <div class="sec-title">前提と関連</div>
+    <div class="card small">
+      <ul>
+        <li>電圧を基準にすると、R の電流は同相、L の電流は90°遅れ、C の電流は90°進み。</li>
+        <li>使えるのは、周波数が同じ正弦波どうしだけ。</li>
+        <li>矢印の長さは最大値にしている。試験や教科書のベクトル図は、ふつう実効値（最大値÷√2）で描く。位相は同じ。</li>
+        <li>足してよい理由を紙に描いて確かめる：<a href="riron-kaiten-sankakkei.html">回転する三角形ドリル</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var BL = "var(--accent)", PU = "#c084fc", GR = "var(--green)", RD = "#fb7185", YE = "#facc15", GY = "var(--muted2)";
+  var $ = function (id) { return document.getElementById(id); };
+  var rad = function (d) { return d * Math.PI / 180; };
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function num(v) { var x = r1(v); if (x === 0) x = 0; return (x < 0 ? "−" : "") + String(Math.abs(x)); }
+  function norm(d) { d = ((d + 180) % 360 + 360) % 360 - 180; return Math.abs(d + 180) < 1e-9 ? 180 : d; }
+  function phaseText(p) {
+    p = norm(p);
+    if (Math.abs(p) < 0.05) return "同相";
+    if (Math.abs(p) > 179.95) return "逆相（180°）";
+    return num(Math.abs(p)) + "° " + (p < 0 ? "遅れ" : "進み");
+  }
+
+  /* ---------- 描画：左が回転する矢印、右が波形 ---------- */
+  var CX = 82, CY = 88, RAD = 74;
+  function ln(x1, y1, x2, y2, c, w, d) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + (w || 1) + '"' + (d ? ' stroke-dasharray="' + d + '"' : "") + "/>";
+  }
+  function arrow(x1, y1, x2, y2, c, w) {
+    var d = Math.hypot(x2 - x1, y2 - y1); if (d < 1) return "";
+    var k = Math.min(9, d * 0.6), u = (x2 - x1) / d, v = (y2 - y1) / d, bx = x2 - u * k, by = y2 - v * k, h = k * 0.55;
+    return ln(x1, y1, bx, by, c, w || 3.5) + '<polygon points="' + x2 + "," + y2 + " " + (bx - v * h) + "," + (by + u * h) + " " + (bx + v * h) + "," + (by - u * h) + '" fill="' + c + '"/>';
+  }
+  function txt(x, y, s, c, a) { return '<text class="t" x="' + x + '" y="' + y + '" text-anchor="' + (a || "start") + '" style="font-size:14px;fill:' + c + '">' + s + "</text>"; }
+  // o: {t, max, waves:[{m,p,c,dash}], arrows:[{m,p,c,from:[{m,p}..],off}], circle, grid, noArrows}
+  function scene(o) {
+    var k = RAD / o.max, s = "", i, WX = o.wide ? 14 : 176, WW = o.wide ? 350 : 196;
+    if (o.grid) for (i = 30; i <= 360; i += 30) s += ln(WX + WW * i / 360, 14, WX + WW * i / 360, 162, i % 90 ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.28)");
+    s += ln(2, CY, 378, CY, "var(--muted)");
+    if (o.circle) s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + o.circle * k + '" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"/>';
+    var cur = o.t === null ? null : WX + WW * o.t / 360, dots = "";
+    (o.waves || []).forEach(function (w) {
+      var p = [];
+      for (var a = 0; a <= 360; a += 5) p.push((WX + WW * a / 360).toFixed(1) + "," + (CY - w.m * k * Math.sin(rad(a + w.p))).toFixed(1));
+      s += '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + w.c + '" stroke-width="2.2"' + (w.dash ? ' stroke-dasharray="5 4"' : "") + "/>";
+      if (cur !== null) dots += '<circle cx="' + cur + '" cy="' + (CY - w.m * k * Math.sin(rad(o.t + w.p))) + '" r="4.5" fill="' + w.c + '" stroke="#fff" stroke-width="1.3"/>';
+    });
+    if (cur !== null) s += ln(cur, 10, cur, 166, "rgba(255,255,255,.55)");
+    (o.arrows || []).forEach(function (a) {
+      var x = CX, y = CY;
+      (a.from || []).forEach(function (f) { x += f.m * k * Math.cos(rad(o.t + f.p)); y -= f.m * k * Math.sin(rad(o.t + f.p)); });
+      var q = rad(o.t + a.p), ex = x + a.m * k * Math.cos(q), ey = y - a.m * k * Math.sin(q);
+      if (a.link && cur !== null) s += ln(ex, ey, cur, ey, GY, 1, "2 3");
+      s += arrow(x, y, ex, ey, a.c, a.w);
+    });
+    s += dots + txt(WX, 182, "0°", GY) + txt(WX + WW / 4, 182, "90°", GY, "middle") + txt(WX + WW / 2, 182, "180°", GY, "middle") + (o.wide ? txt(WX + WW * 3 / 4, 182, "270°", GY, "middle") : "") + txt(WX + WW, 182, "360°", GY, "end");
+    return s;
+  }
+  function svg(o, label) { return '<svg viewBox="0 0 380 190" role="img" aria-label="' + label + '">' + scene(o) + "</svg>"; }
+
+  /* ---------- 1. 位相 ---------- */
+  var EM = 10, IM = 7;
+  function p1() { return { t: +$("t1").value, p: +$("p1").value }; }
+  function draw1() {
+    var s = p1();
+    $("fig1").innerHTML = scene({ t: s.t, max: EM, grid: true, waves: [{ m: EM, p: 0, c: GY }, { m: IM, p: s.p, c: BL }],
+      arrows: [{ m: EM, p: 0, c: GY, link: true }, { m: IM, p: s.p, c: BL, link: true }] });
+    $("t1v").textContent = s.t + "°";
+    $("p1v").textContent = s.p === 0 ? "0°" : (s.p > 0 ? "＋" : "−") + Math.abs(s.p) + "°";
+    var a = Math.abs(s.p), dir;
+    if (a === 0) dir = "i の山と e の山は、同じ時刻に来る。";
+    else if (a === 180) dir = "i が山のとき、e は谷になる。";
+    else dir = "i の山は、e の山より" + a + "°分" + (s.p < 0 ? "<strong>右（遅い時刻）</strong>" : "<strong>左（早い時刻）</strong>") + "に来る。";
+    $("say1").innerHTML = "i は e に対して <strong>" + phaseText(s.p) + "</strong>。" + dir +
+      '<br><span class="dim">式：i ＝ ' + IM + " sin(ωt" + (a ? (s.p < 0 ? " − " : " ＋ ") + a + "°" : "") + ")　／　今の瞬時値：i ＝ " + num(IM * Math.sin(rad(s.t + s.p))) + " A</span>";
+  }
+
+  /* ---------- 2. 合成 ---------- */
+  function p2() {
+    var R = +$("ir").value, L = +$("il").value, C = +$("ic").value, X = L - C;
+    return { t: +$("t2").value, R: R, L: L, C: C, X: X, I: Math.hypot(R, X), p: -Math.atan2(X, R) * 180 / Math.PI };
+  }
+  function comp(X) { return { m: Math.abs(X), p: X >= 0 ? -90 : 90 }; }   // i_L＋i_C を1本にまとめた矢印
+  function scene2(s, split) {
+    var x = comp(s.X), far = split ? Math.max(Math.hypot(s.R, s.L), s.I, s.L, s.C) : Math.max(s.I, s.R, Math.abs(s.X)), max = Math.max(far, 1);
+    var w = split ? [{ m: s.R, p: 0, c: BL }, { m: s.L, p: -90, c: RD }, { m: s.C, p: 90, c: YE }] : [{ m: s.R, p: 0, c: BL }, { m: x.m, p: x.p, c: PU }];
+    w.push({ m: s.I, p: s.p, c: GR });
+    var a = [{ m: s.I, p: s.p, c: GR, link: true }, { m: s.R, p: 0, c: BL }];
+    if (split) a.push({ m: s.L, p: -90, c: RD, w: 7, from: [{ m: s.R, p: 0 }] }, { m: s.C, p: 90, c: YE, from: [{ m: s.R, p: 0 }, { m: s.L, p: -90 }], w: 2.5 });
+    else a.push({ m: x.m, p: x.p, c: PU, from: [{ m: s.R, p: 0 }] });
+    return { t: s.t, max: max, circle: s.I, waves: w, arrows: a };
+  }
+  function draw2() {
+    var s = p2(), split = $("split").checked;
+    $("fig2").innerHTML = scene(scene2(s, split));
+    $("t2v").textContent = s.t + "°"; $("irv").textContent = s.R + " A"; $("ilv").textContent = s.L + " A"; $("icv").textContent = s.C + " A";
+    var row = function (n, c, m, p, v) { return '<tr><th style="color:' + c + '">' + n + "</th><td>" + num(m) + "</td><td>" + (m < 1e-9 ? "—" : phaseText(p)) + "</td><td>" + num(v) + "</td></tr>"; };
+    var sn = Math.sin(rad(s.t)), cs = Math.cos(rad(s.t)), x = comp(s.X), h = row("i_R", BL, s.R, 0, s.R * sn);
+    if (split) h += row("i_L", RD, s.L, -90, -s.L * cs) + row("i_C", YE, s.C, 90, s.C * cs);
+    else h += row("i_L＋i_C", PU, x.m, x.p, -s.X * cs);
+    $("tab2").innerHTML = h + row("合成 i", GR, s.I, s.p, s.R * sn - s.X * cs);
+  }
+
+  /* ---------- 課題の判定 ---------- */
+  var near = function (a, b) { return Math.abs(a - b) < 0.05; };
+  var MISSIONS = {
+    m1: { get: p1, list: [
+      ["i を e より <strong>90°遅らせる</strong>（コイルの電流）", function (s) { return s.p === -90 || (s.p === 90 ? "向きが逆。今は i の山が e の山より左、つまり早く来ている。" : "今は " + phaseText(s.p) + "。"); }],
+      ["i を e より <strong>90°進ませる</strong>（コンデンサの電流）", function (s) { return s.p === 90 || (s.p === -90 ? "向きが逆。今は i の山が e の山より右、つまり遅く来ている。" : "今は " + phaseText(s.p) + "。"); }],
+      ["i を <strong>60°遅らせたまま</strong>、i の<strong>瞬時値を 0</strong> にする", function (s) {
+        if (s.p !== -60) return "まず位相を60°遅れにする。今は " + phaseText(s.p) + "。";
+        return near(Math.sin(rad(s.t + s.p)), 0) || "位相は合っている。次は ωt を動かし、i の矢印の高さを 0 にする。"; }]
+    ] },
+    m2: { get: p2, list: [
+      ["i_R・i_L・i_C を<strong>どれも 0 にせず</strong>、合成 i を<strong>同相</strong>にする", function (s) {
+        if (!s.R || !s.L || !s.C) return "0 A の電流がある。3つとも 0 より大きくする。";
+        return s.X === 0 || "今は " + phaseText(s.p) + "。i_L と i_C は逆向きなので、打ち消し合う大きさにする。"; }],
+      ["合成 i を <strong>45°進ませる</strong>", function (s) { return near(s.p, 45) || (near(s.p, -45) ? "角度は合っているが、遅れになっている。i_L と i_C のどちらが大きいかを見直す。" : (s.I ? "今は " + phaseText(s.p) + "。" : "電流が全部 0 A。")); }],
+      ["<strong>i_R を 10 A 以外</strong>にして、合成 i を <strong>45°遅らせる</strong>", function (s) {
+        if (!near(s.p, -45)) return s.I ? "今は " + phaseText(s.p) + "。" : "電流が全部 0 A。";
+        return s.R !== 10 || "角度は合っている。i_R を 10 A 以外に変えても 45°遅れを保つ。位相は大きさではなく、縦と横の比で決まる。"; }],
+      ["<strong>i_L＋i_C の瞬時値が 0 A、合成 i の瞬時値が 0 A でない</strong>時刻を見つける", function (s) {
+        if (!s.R || s.X === 0) return "i_R は 0 より大きく、i_L と i_C は違う大きさにする。";
+        return near(s.X * Math.cos(rad(s.t)), 0) || "今の i_L＋i_C の瞬時値は " + num(-s.X * Math.cos(rad(s.t))) + " A。ωt を動かし、その矢印を水平にする。"; }]
+    ] }
+  };
+  Object.keys(MISSIONS).forEach(function (k) {
+    MISSIONS[k].list.forEach(function (m, i) {
+      var li = document.createElement("li"); li.className = "mission";
+      li.innerHTML = "<div>" + (i + 1) + ". " + m[0] + '</div><button type="button">判定</button><div class="fb" aria-live="polite"></div>';
+      li.querySelector("button").addEventListener("click", function () {
+        var r = m[1](MISSIONS[k].get()), f = li.querySelector(".fb");
+        f.className = "fb " + (r === true ? "green" : "yellow");
+        f.textContent = r === true ? "✓ できた" : r;
+      });
+      $(k).appendChild(li);
+    });
+  });
+
+  function settle(k) { [].forEach.call($(k).querySelectorAll(".fb"), function (f) {
+    var ok = f.classList.contains("green"); f.textContent = ok ? "済（動かす前に達成）" : ""; }); }
+
+  /* ---------- 3. 練習 ---------- */
+  var rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  var TRI = [[3, 4], [4, 3], [6, 8], [8, 6], [5, 12], [9, 12], [12, 9], [8, 15]];
+  function setup() { // 縦の差 X を先に決め、i_L と i_C を作る
+    var q = rnd(TRI), lag = Math.random() < 0.5, lo = rnd([2, 3, 4, 5]), X = lag ? q[1] : -q[1];
+    return { R: q[0], X: X, L: lag ? q[1] + lo : lo, C: lag ? lo : q[1] + lo, I: Math.hypot(q[0], q[1]), p: -Math.atan2(X, q[0]) * 180 / Math.PI, lag: lag };
+  }
+  function pack(kind, q, correct, cands, rest) { // 表示が同じ選択肢を除き、5択にする
+    var seen = {}, out = [{ s: correct, ok: true }]; seen[correct] = 1;
+    cands.forEach(function (c) { if (out.length < 5 && !seen[c[0]]) { seen[c[0]] = 1; out.push({ s: c[0], why: c[1] }); } });
+    for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
+    return { kind: kind, q: q, fig: rest.fig || null, ex: rest.ex, exFig: rest.exFig || null, ch: out, raw: rest.raw };
+  }
+  var GEN = {
+    phase: function () {
+      var a = rnd([30, 60, 90, 120]), sg = rnd([-1, 1]), p = a * sg, d = sg < 0 ? "遅れ" : "進み", o = sg < 0 ? "進み" : "遅れ", c = [[a + "° " + o, "角度は合っているが、進みと遅れが逆。山が<strong>右</strong>にあるほうが、遅い時刻に来るので遅れ。"]];
+      [a - 30, a + 30].forEach(function (b) { if (b > 0) { var pr = [[b + "° " + d, "向きは合っている。縦の線は30°ごとなので、山と山の間のマス数を数え直す。"], [b + "° " + o, "向きも角度も違う。まず山の左右を見て、次にマス数を数える。"]]; if (Math.random() < 0.5) pr.reverse(); c.push(pr[0], pr[1]); } });
+      [150, 30, 60].forEach(function (b) { if (b !== a) c.push([b + "° " + d, "向きは合っている。山と山の間のマス数を数え直す。"]); });
+      var w = [{ m: 10, p: 0, c: GY }, { m: 7, p: p, c: BL }];
+      return pack("phase", "灰色が電圧 e、青が電流 i の波形です。縦の線は30°ごと。i は e に対してどうずれていますか？", a + "° " + d, c, { raw: { p: p },
+        fig: { t: null, max: 10, grid: true, wide: true, waves: w },
+        ex: "i の山は、e の山より " + a + "°分" + (sg < 0 ? "<strong>右（遅い時刻）</strong>にあるので遅れ。" : "<strong>左（早い時刻）</strong>にあるので進み。") + "矢印で見ると、反時計回りに回る e に対して、i は " + a + "°" + (sg < 0 ? "後ろ" : "前") + "にいる。",
+        exFig: { t: 90, max: 10, grid: true, waves: w, arrows: [{ m: 10, p: 0, c: GY, link: true }, { m: 7, p: p, c: BL, link: true }] } });
+    },
+    height: function () {
+      var M = rnd([10, 20]), t = rnd([30, 90, 150, 180, 210, 270, 330]), v = M * Math.sin(rad(t)), u = " A";
+      var W = "高さは「長さ×sin（水平からの角度）」。もう一度、水平線からの高さを読む。";
+      var c = [[num(M) + u, "それは矢印の<strong>長さ＝最大値</strong>。聞かれているのは、今の<strong>高さ＝瞬時値</strong>。"], [num(-v) + u, "大きさは合っているが、符号が逆。水平線より上が＋、下が−。"],
+        [num(M * Math.cos(rad(t))) + u, "それは<strong>横</strong>の成分（cos）。瞬時値は<strong>縦</strong>の成分（sin）。"], [num(M / 2) + u, W], [num(-M / 2) + u, W], ["0 A", W], [num(-M) + u, W], [num(M * 0.8660254) + u, W]];
+      return pack("height", "電流 i ＝ " + M + " sin ωt を、長さ " + M + " の矢印で表しました。ωt＝" + t + "° のとき、i の<strong>瞬時値</strong>は？（小数第1位まで）", num(v) + u, c, { raw: { M: M, t: t },
+        fig: { t: t, max: M, circle: M, waves: [], arrows: [{ m: M, p: 0, c: BL }], bare: true },
+        ex: "瞬時値＝矢印の高さ＝" + M + "×sin " + t + "°＝<strong>" + num(v) + " A</strong>。長さ（最大値）は " + M + " A のまま変わらない。",
+        exFig: { t: t, max: M, circle: M, waves: [{ m: M, p: 0, c: BL }], arrows: [{ m: M, p: 0, c: BL, link: true }] } });
+    },
+    sum: function () {
+      var s = setup(), d = s.lag ? "遅れ" : "進み", o = s.lag ? "進み" : "遅れ", f = function (v, k) { return num(v) + " A・" + k; }, ax = Math.abs(s.X);
+      var bits = rnd([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1]]), also = "進みと遅れも逆。";
+      var c = [[f(s.I, o), "最大値は合っているが、進みと遅れが逆。i_L と i_C の<strong>大きいほう</strong>が向きを決める。i_L は遅れ、i_C は進み。"],
+        [f(s.R + s.L + s.C, bits[0] ? o : d), "3つの最大値をそのまま足している。最大になる時刻が違うので、向きのある矢印として足す。" + (bits[0] ? also : "")],
+        [f(s.R + ax, bits[1] ? o : d), "i_L と i_C の引き算はできている。残りの2本は<strong>直角</strong>なので、足し算ではなく三平方の定理で合成する。" + (bits[1] ? also : "")],
+        [f(Math.hypot(s.R, s.L + s.C), bits[2] ? o : d), "i_L と i_C の最大値を足している。2つは<strong>逆向き</strong>なので、引き算になる。" + (bits[2] ? also : "")], [f(ax, d), "i_R を合成し忘れている。"]];
+      s.t = 0;
+      return pack("sum", "RLC並列回路で、各電流の<strong>最大値</strong>は i_R＝" + s.R + " A、i_L＝" + s.L + " A、i_C＝" + s.C + " A。合成電流 i の<strong>最大値</strong>と、電圧に対して<strong>進みか遅れか</strong>は？<br><span class='dim'>紙にベクトル図を描いてから選ぶ。</span>", f(s.I, d), c, { raw: s,
+        ex: "縦：i_L と i_C は逆向きなので " + Math.max(s.L, s.C) + "−" + Math.min(s.L, s.C) + "＝" + ax + " A（" + (s.lag ? "i_L が大きいので下向き＝遅れ" : "i_C が大きいので上向き＝進み") + "）。横：i_R＝" + s.R + " A。最大値は √(" + s.R + "²＋" + ax + "²)＝<strong>" + num(s.I) + " A</strong>。",
+        exFig: scene2(s, false) });
+    },
+    inst: function () {
+      var s = setup(), t = rnd([0, 90, 180, 270]), v = s.R * Math.sin(rad(t)) - s.X * Math.cos(rad(t)), u = " A", hor = t % 180 === 0, x = -s.X * Math.cos(rad(t)), rr = s.R * Math.sin(rad(t));
+      var c = [[num(s.I * rnd([-1, 1])) + u, "その大きさは、合成 i の<strong>最大値</strong>。聞かれているのは、この時刻の<strong>瞬時値</strong>。"], [num(-v) + u, "大きさは合っているが、符号が逆。矢印が上向きなら＋、下向きなら−。"],
+        [num(hor ? s.R : Math.abs(s.X)) + u, hor ? "i_R の最大値を答えている。この時刻の i_R の矢印は水平なので、瞬時値は 0 A。" : "i_L＋i_C の最大値を答えている。この時刻の i_L＋i_C の矢印は水平なので、瞬時値は 0 A。"],
+        [num(hor ? -s.R : -Math.abs(s.X)) + u, "水平になっている矢印の長さを使っている。水平な矢印の瞬時値は 0 A。"], [num(s.R + Math.abs(s.X)) + u, "2本の矢印の長さを足している。この時刻に、片方の矢印は水平で高さが 0。"]];
+      s.t = t;
+      return pack("inst", "電圧 e＝E sin ωt を加えたRLC並列回路で、各電流の<strong>最大値</strong>は i_R＝" + s.R + " A、i_L＝" + s.L + " A、i_C＝" + s.C + " A。ωt＝" + t + "° のとき、合成電流 i の<strong>瞬時値</strong>は？", num(v) + u, c, { raw: s,
+        ex: "ωt＝" + t + "° では、" + (hor ? "i_R の矢印が水平なので i_R＝0 A。i_L＋i_C＝" + num(x) + " A。" : "i_L と i_C の矢印が水平なので、どちらも 0 A。i_R＝" + num(rr) + " A。") + "合計は <strong>" + num(v) + " A</strong>。なお、合成 i の最大値は " + num(s.I) + " A。",
+        exFig: scene2(s, false) });
+    }
+  };
+  var NAMES = { phase: "波形から位相を読む", height: "矢印から瞬時値を読む", sum: "合成の最大値と位相", inst: "ある時刻の瞬時値" };
+  var score = {}, weight = {}, now = null;
+  Object.keys(NAMES).forEach(function (k) { score[k] = [0, 0]; weight[k] = 1; });
+  function pick() {
+    var v = $("kind").value; if (v !== "mix") return v;
+    var ks = Object.keys(NAMES), tot = ks.reduce(function (a, k) { return a + weight[k]; }, 0), r = Math.random() * tot;
+    for (var i = 0; i < ks.length; i++) { r -= weight[ks[i]]; if (r < 0) return ks[i]; }
+    return ks[0];
+  }
+  function board() {
+    $("score").innerHTML = Object.keys(NAMES).map(function (k) { return "<tr><th>" + NAMES[k] + "</th><td>" + (score[k][1] ? score[k][0] + " / " + score[k][1] : "—") + "</td></tr>"; }).join("");
+  }
+  function next() {
+    now = GEN[pick()](); now.done = false;
+    $("qtext").innerHTML = now.q;
+    $("qfig").innerHTML = !now.fig ? "" : now.fig.bare
+      ? '<svg viewBox="0 0 380 176" role="img" aria-label="矢印の図">' + '<g transform="translate(108 0)">' + '<circle cx="' + CX + '" cy="' + CY + '" r="' + RAD + '" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"/>' + ln(CX - 90, CY, CX + 90, CY, "var(--muted)") + arrow(CX, CY, CX + RAD * Math.cos(rad(now.fig.t)), CY - RAD * Math.sin(rad(now.fig.t)), BL) + "</g></svg>"
+      : svg(now.fig, "問題の波形");
+    $("qfig").hidden = !now.fig;
+    $("qans").innerHTML = ""; $("next").hidden = true;
+    $("choices").innerHTML = "";
+    now.ch.forEach(function (c, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = "(" + (i + 1) + ") " + c.s;
+      b.addEventListener("click", function () { answer(i); });
+      $("choices").appendChild(b);
+    });
+  }
+  function answer(i) {
+    if (now.done) return; now.done = true;
+    var c = now.ch[i], k = now.kind, bs = $("choices").children;
+    score[k][1]++; if (c.ok) score[k][0]++;
+    weight[k] = c.ok ? Math.max(1, weight[k] / 2) : Math.min(4, weight[k] * 2);   // 間違えた種類を多めに出す
+    now.ch.forEach(function (x, j) { bs[j].disabled = true; if (x.ok) bs[j].classList.add("ok"); else if (j === i) bs[j].classList.add("ng"); });
+    var sumLike = k === "sum" || k === "inst";
+    $("qans").innerHTML = '<p class="' + (c.ok ? "green" : "red") + '"><strong style="color:inherit">' + (c.ok ? "○ 正解" : "× 不正解") + "</strong></p>" + (c.ok ? "" : "<p>" + c.why + "</p>") + "<p>" + now.ex + '</p><div class="fig">' + svg(now.exFig, "解説の図") + "</div>" +
+      (sumLike ? '<p class="dim small">青：i_R　紫：i_L＋i_C　緑：合成 i' + (k === "sum" ? "（ωt＝0° の図）" : "") + "</p>" : "");
+    $("next").hidden = false; board();
+  }
+
+  /* ---------- 操作 ---------- */
+  var timer = null, playing = null;
+  function stop() { if (timer) clearInterval(timer); timer = null; if (playing) playing.textContent = "▶ 回す"; playing = null; }
+  function play(btn, sl, draw) {
+    var same = playing === btn; stop(); if (same) return;
+    playing = btn; btn.textContent = "■ 止める";
+    timer = setInterval(function () { sl.value = (+sl.value + 5) % 360; draw(); }, 120);
+  }
+  $("play1").addEventListener("click", function () { play(this, $("t1"), draw1); });
+  $("play2").addEventListener("click", function () { play(this, $("t2"), draw2); });
+  $("t1").addEventListener("input", function () { stop(); draw1(); }); $("p1").addEventListener("input", draw1);
+  ["t1", "p1"].forEach(function (i) { $(i).addEventListener("input", function () { settle("m1"); }); });
+  ["t2", "ir", "il", "ic"].forEach(function (i) { $(i).addEventListener("input", function () { settle("m2"); }); });
+  $("t2").addEventListener("input", function () { stop(); draw2(); });
+  ["ir", "il", "ic", "split"].forEach(function (i) { $(i).addEventListener("input", draw2); });
+  $("next").addEventListener("click", next); $("kind").addEventListener("change", next);
+  var tabs = [].slice.call(document.querySelectorAll("[data-tab]"));
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      stop();
+      tabs.forEach(function (x) { var on = x === b; x.setAttribute("aria-selected", on); $(x.dataset.tab).hidden = !on; });
+    });
+  });
+  draw1(); draw2(); board(); next();
+  window.isouTool = { gen: GEN };   // 検査用
+})();
+</script>
+</body>
+</html>
