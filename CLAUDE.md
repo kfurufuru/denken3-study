@@ -17,7 +17,10 @@ python scripts/check_concept_questions.py
 ## 書き込みの持ち主（誰がどこを書くか）
 
 - `data/records.json` の writer は `sr-record.py`（secretary-portal の `scripts/`）だけ。PC でもクラウドのセッションでも同じスクリプトを通す（クラウドはこのリポジトリの clone を `SR_DASHBOARD_DIR` で指し、`--no-rebuild` で流す）。手編集・workflow からの追記はしない。
-- 学習内容（`notes/` `mistakes/` `data/` `zukai/` の数値・条文・公式）を変える PR は、マージ前に変えた値を1〜3問のクイズにしてユーザーに先に答えてもらう（値は見せない）。一致したらマージしてよい。食い違ったら出典（試験センター公式・電技解釈）で確かめてから直し、ユーザーの答えだけを根拠に値を書き換えない（CI は内容の正しさを見ない。#15, #30, #32）。
+- 学習内容（`notes/` `mistakes/` `data/` `zukai/` の数値・条文・公式）を変える PR は、マージ前に値を計算か出典（試験センター公式・電技解釈）で照合し、方法と結果を PR に書く（CI は内容の正しさを見ない。#15, #30, #32）。
+- ユーザーの理解の確認は、マージと切り離す。上の PR では、変えた内容から1問を `docs/quiz-queue.md` に足す（答えは書かない）。**次のセッションの最初の返信で、先頭の1問だけを出す**（SessionStart hook が表示する）。頼まれた作業は、答えを待たずに進める。
+  - 正解: 一覧から消す。不正解: 出典で確かめてから、その1点だけ説明し、一覧の末尾に残す。ユーザーの答えだけを根拠に値を書き換えない。返事がない: 残し、同じセッションでは催促しない。
+  - 一覧の変更だけの PR は作らず、次の PR に含める。
 - `index.html` の一部は生成物で、手で直しても翌朝戻る。
   - `update_dashboard.py`（毎朝 update.yml）: `// ===== DATA =====` ブロック、達成率リング、`EXAM_DATE` の JS 行など
   - `scripts/generate_quiz_dashboard.py`（build-quiz.yml 手動）: QUIZ_MAIN / QUIZ_CHART セクション
