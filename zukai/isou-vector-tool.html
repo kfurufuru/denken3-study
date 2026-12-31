@@ -65,7 +65,7 @@
     .tabs button { flex: 1; }
     button { background: var(--bg3); color: var(--text); border: 1px solid rgba(255,255,255,.16); border-radius: var(--r-sm); padding: 9px 12px; font: inherit; cursor: pointer; }
     button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .tabs button[aria-selected="true"] { background: var(--accent); color: #0f172a; font-weight: 700; }
+    .tabs button[aria-selected="true"], .tabs button[aria-pressed="true"] { background: var(--accent); color: #0f172a; font-weight: 700; }
     .row { display: grid; grid-template-columns: 7.2em 1fr 3.6em; align-items: center; gap: 8px; margin: 6px 0; }
     .row input { width: 100%; height: 32px; accent-color: var(--accent); }
     .row output { text-align: right; font-weight: 700; color: #fff; }
@@ -116,28 +116,34 @@
 
   <div id="tab-b" role="tabpanel" hidden>
     <section>
-      <div class="sec-title">RLC並列：3つの電流を合成する</div>
-      <p style="margin-bottom:10px">矢印をつないだ先端までが、合成 i（緑）。スライダーは各電流の<strong>最大値</strong>。</p>
-      <div class="fig"><svg id="fig2" viewBox="0 0 380 190" role="img" aria-label="合成電流の矢印と波形"></svg></div>
-      <table><thead><tr><th>電流</th><th>最大値〔A〕</th><th>位相</th><th>瞬時値〔A〕</th></tr></thead><tbody id="tab2"></tbody></table>
-      <p class="dim small">ωt を動かすと、変わるのは瞬時値だけ。最大値と位相は変わらない。<br>瞬時値は上から足せば合成 i になる。最大値はそのまま足せない。i_L と i_C の最大値は、逆向きなので引き算（15 A と 5 A なら 10 A）。</p>
+      <div class="tabs" role="group" aria-label="回路の種類" style="margin-bottom:12px">
+        <button type="button" data-mode="p" aria-pressed="true">並列（電流を合成）</button>
+        <button type="button" data-mode="s" aria-pressed="false">直列（電圧を合成）</button>
+      </div>
+      <div class="sec-title" id="ttl2"></div>
+      <p style="margin-bottom:10px" id="desc2"></p>
+      <div class="fig"><svg id="fig2" viewBox="0 0 380 190" role="img" aria-label="合成の矢印と波形"></svg></div>
+      <p class="say" id="say2" aria-live="polite"></p>
+      <table><thead><tr id="head2"></tr></thead><tbody id="tab2"></tbody></table>
+      <p class="dim small" id="note2"></p>
       <div class="row"><label for="t2">時刻 ωt</label><input type="range" id="t2" min="0" max="360" step="5" value="0"><output id="t2v" for="t2"></output></div>
-      <div class="row"><label for="ir" style=color:var(--accent)>i_R の最大値</label><input type="range" id="ir" min="0" max="20" step="1" value="10"><output id="irv" for="ir"></output></div>
-      <div class="row"><label for="il" style=color:#fb7185>i_L の最大値</label><input type="range" id="il" min="0" max="20" step="1" value="15"><output id="ilv" for="il"></output></div>
-      <div class="row"><label for="ic" style=color:#facc15>i_C の最大値</label><input type="range" id="ic" min="0" max="20" step="1" value="5"><output id="icv" for="ic"></output></div>
-      <p style="margin:8px 0"><label><input type="checkbox" id="split"> i_L（太い赤）と i_C（細い黄）を分けて表示</label></p>
+      <div class="row"><label for="ir" style=color:var(--accent) id="irn"></label><input type="range" id="ir" min="0" max="20" step="1" value="10"><output id="irv" for="ir"></output></div>
+      <div class="row"><label for="il" style=color:#fb7185 id="iln"></label><input type="range" id="il" min="0" max="20" step="1" value="15"><output id="ilv" for="il"></output></div>
+      <div class="row"><label for="ic" style=color:#facc15 id="icn"></label><input type="range" id="ic" min="0" max="20" step="1" value="5"><output id="icv" for="ic"></output></div>
+      <p style="margin:8px 0"><label><input type="checkbox" id="split"> <span id="splitn"></span></label></p>
       <button type="button" id="play2">▶ 回す</button>
     </section>
     <section>
       <div class="sec-title">課題（値を予想してから動かす）</div>
       <ul class="missions" id="m2"></ul>
+      <ul class="missions" id="m3" hidden></ul>
     </section>
   </div>
 
   <div id="tab-c" role="tabpanel" hidden>
     <section>
       <div class="sec-title">練習（間違えた種類が多めに出る）</div>
-      <select id="kind" aria-label="問題の種類"><option value="mix">4種類をまぜる</option><option value="phase">波形から位相を読む</option><option value="height">矢印から瞬時値を読む</option><option value="sum">合成の最大値と位相</option><option value="inst">ある時刻の瞬時値</option></select>
+      <select id="kind" aria-label="問題の種類"><option value="mix">6種類をまぜる</option><option value="mixp">並列だけ（2種類）</option><option value="mixs">直列だけ（2種類）</option><option value="phase">波形から位相を読む</option><option value="height">矢印から瞬時値を読む</option><option value="sum">並列：合成の最大値と位相</option><option value="inst">並列：ある時刻の瞬時値</option><option value="ssum">直列：合成の最大値と位相</option><option value="ratio">直列：R と X から位相を求める</option></select>
       <div class="card" style="margin-top:12px">
         <p id="qtext"></p>
         <div class="fig" id="qfig"></div>
@@ -153,11 +159,14 @@
     </section>
   </div>
 
-  <section>
+  <section id="basics">
     <div class="sec-title">前提と関連</div>
     <div class="card small">
       <ul>
-        <li>電圧を基準にすると、R の電流は同相、L の電流は90°遅れ、C の電流は90°進み。</li>
+        <li><strong>共通のものを基準にして、右向きに描く。</strong>並列は電圧が共通、直列は電流が共通。</li>
+        <li>並列（電圧が基準）：i_R は同相、i_L は90°遅れ（下）、i_C は90°進み（上）。</li>
+        <li>直列（電流が基準）：v_R は同相、v_L は90°進み（上）、v_C は90°遅れ（下）。「L では電流が電圧より遅れる」を、電流の側から見ただけで、同じこと。</li>
+        <li>R と X_L（または X_C）だけの回路のずれの角度 θ：直列は tanθ＝X/R、並列は tanθ＝R/X。電圧の比と電流の比で、分数が逆になる。</li>
         <li>使えるのは、周波数が同じ正弦波どうしだけ。</li>
         <li>矢印の長さは最大値にしている。試験や教科書のベクトル図は、ふつう実効値（最大値÷√2）で描く。位相は同じ。</li>
         <li>足してよい理由を紙に描いて確かめる：<a href="riron-kaiten-sankakkei.html">回転する三角形ドリル</a></li>
@@ -206,6 +215,10 @@
       if (cur !== null) dots += '<circle cx="' + cur + '" cy="' + (CY - w.m * k * Math.sin(rad(o.t + w.p))) + '" r="4.5" fill="' + w.c + '" stroke="#fff" stroke-width="1.3"/>';
     });
     if (cur !== null) s += ln(cur, 10, cur, 166, "rgba(255,255,255,.55)");
+    if (o.ref) {
+      var rx = Math.cos(rad(o.t)), ry = -Math.sin(rad(o.t));
+      s += ln(CX, CY, CX + RAD * rx, CY + RAD * ry, GY, 2, "5 4") + '<circle cx="' + (CX + RAD * rx) + '" cy="' + (CY + RAD * ry) + '" r="3" fill="' + GY + '"/>' + txt(CX + (RAD + 10) * rx, CY + (RAD + 10) * ry + 5, o.ref, "#fff", "middle");
+    }
     (o.arrows || []).forEach(function (a) {
       var x = CX, y = CY;
       (a.from || []).forEach(function (f) { x += f.m * k * Math.cos(rad(o.t + f.p)); y -= f.m * k * Math.sin(rad(o.t + f.p)); });
@@ -236,29 +249,60 @@
   }
 
   /* ---------- 2. 合成 ---------- */
+  var mode = "p";
   function p2() {
-    var R = +$("ir").value, L = +$("il").value, C = +$("ic").value, X = L - C;
-    return { t: +$("t2").value, R: R, L: L, C: C, X: X, I: Math.hypot(R, X), p: -Math.atan2(X, R) * 180 / Math.PI };
+    var R = +$("ir").value, L = +$("il").value, C = +$("ic").value;
+    return make(+$("t2").value, R, L, C, mode === "s" ? 1 : -1);
   }
-  function comp(X) { return { m: Math.abs(X), p: X >= 0 ? -90 : 90 }; }   // i_L＋i_C を1本にまとめた矢印
+  // sg：L の矢印の向き。並列（電圧基準の電流）は −1＝遅れ、直列（電流基準の電圧）は ＋1＝進み
+  function make(t, R, L, C, sg) {
+    var X = L - C;
+    return { t: t, R: R, L: L, C: C, X: X, sg: sg, I: Math.hypot(R, X), p: sg * Math.atan2(X, R) * 180 / Math.PI };
+  }
+  function comp(s) { return { m: Math.abs(s.X), p: s.X >= 0 ? 90 * s.sg : -90 * s.sg }; }   // L と C を1本にまとめた矢印
   function scene2(s, split) {
-    var x = comp(s.X), far = split ? Math.max(Math.hypot(s.R, s.L), s.I, s.L, s.C) : Math.max(s.I, s.R, Math.abs(s.X)), max = Math.max(far, 1);
-    var w = split ? [{ m: s.R, p: 0, c: BL }, { m: s.L, p: -90, c: RD }, { m: s.C, p: 90, c: YE }] : [{ m: s.R, p: 0, c: BL }, { m: x.m, p: x.p, c: PU }];
+    var x = comp(s), pL = 90 * s.sg, pC = -90 * s.sg, far = split ? Math.max(Math.hypot(s.R, s.L), s.I, s.L, s.C) : Math.max(s.I, s.R, Math.abs(s.X)), max = Math.max(far, 1);
+    var w = split ? [{ m: s.R, p: 0, c: BL }, { m: s.L, p: pL, c: RD }, { m: s.C, p: pC, c: YE }] : [{ m: s.R, p: 0, c: BL }, { m: x.m, p: x.p, c: PU }];
     w.push({ m: s.I, p: s.p, c: GR });
-    var a = [{ m: s.I, p: s.p, c: GR, link: true }, { m: s.R, p: 0, c: BL }];
-    if (split) a.push({ m: s.L, p: -90, c: RD, w: 7, from: [{ m: s.R, p: 0 }] }, { m: s.C, p: 90, c: YE, from: [{ m: s.R, p: 0 }, { m: s.L, p: -90 }], w: 2.5 });
+    if (s.sg > 0) w.unshift({ m: max * 0.45, p: 0, c: GY, dash: true });   // 直列の基準になる電流 i
+    var a = [{ m: s.I, p: s.p, c: GR, link: true, w: s.R ? 0 : 9 }, { m: s.R, p: 0, c: BL }];
+    if (split) a.push({ m: s.L, p: pL, c: RD, w: 7, from: [{ m: s.R, p: 0 }] }, { m: s.C, p: pC, c: YE, from: [{ m: s.R, p: 0 }, { m: s.L, p: pL }], w: 2.5 });
     else a.push({ m: x.m, p: x.p, c: PU, from: [{ m: s.R, p: 0 }] });
-    return { t: s.t, max: max, circle: s.I, waves: w, arrows: a };
+    return { t: s.t, max: max, circle: s.I, waves: w, arrows: a, ref: s.sg > 0 ? "i" : "e" };
+  }
+  var TX = {
+    p: { u: "A", n: ["i_R", "i_L", "i_C", "i_L＋i_C", "合成 i"], ttl: "RLC並列：3つの電流を合成する", head: ["電流", "最大値〔A〕", "e に対し", "瞬時値〔A〕"],
+      desc: "どの素子にも同じ電圧 e がかかるので、<strong>電圧が基準</strong>（灰色の点線。ωt＝0° で右向き）。矢印をつないだ先端までが、合成 i（緑）。スライダーは各電流の<strong>最大値</strong>。" },
+    s: { u: "V", n: ["v_R", "v_L", "v_C", "v_L＋v_C", "電源 v"], ttl: "RLC直列：3つの電圧を合成する", head: ["電圧", "最大値〔V〕", "i に対し", "瞬時値〔V〕"],
+      desc: "どの素子にも同じ電流 i が流れるので、<strong>電流が基準</strong>（灰色の点線。ωt＝0° で右向き）。矢印をつないだ先端までが、電源電圧 v（緑）。スライダーは各電圧の<strong>最大値</strong>。" }
+  };
+  function relText(s) {   // 進み・遅れを、電圧から見た電流でも言う
+    if (s.I < 1e-9) return "すべて 0 なので、位相は決まらない。";
+    if (s.sg < 0) return "合成 i は電圧 e に対して <strong>" + phaseText(s.p) + "</strong>。";
+    if (Math.abs(s.p) < 0.05) return "電源 v と電流 i は<strong>同相</strong>。";
+    return "電源 v は電流 i より " + phaseText(s.p) + "。電圧から見ると、<strong>電流 i は " + phaseText(-s.p) + "</strong>。";
   }
   function draw2() {
-    var s = p2(), split = $("split").checked;
+    var s = p2(), split = $("split").checked, T = TX[mode], u = " " + T.u;
     $("fig2").innerHTML = scene(scene2(s, split));
-    $("t2v").textContent = s.t + "°"; $("irv").textContent = s.R + " A"; $("ilv").textContent = s.L + " A"; $("icv").textContent = s.C + " A";
+    $("say2").innerHTML = relText(s);
+    $("t2v").textContent = s.t + "°"; $("irv").textContent = s.R + u; $("ilv").textContent = s.L + u; $("icv").textContent = s.C + u;
     var row = function (n, c, m, p, v) { return '<tr><th style="color:' + c + '">' + n + "</th><td>" + num(m) + "</td><td>" + (m < 1e-9 ? "—" : phaseText(p)) + "</td><td>" + num(v) + "</td></tr>"; };
-    var sn = Math.sin(rad(s.t)), cs = Math.cos(rad(s.t)), x = comp(s.X), h = row("i_R", BL, s.R, 0, s.R * sn);
-    if (split) h += row("i_L", RD, s.L, -90, -s.L * cs) + row("i_C", YE, s.C, 90, s.C * cs);
-    else h += row("i_L＋i_C", PU, x.m, x.p, -s.X * cs);
-    $("tab2").innerHTML = h + row("合成 i", GR, s.I, s.p, s.R * sn - s.X * cs);
+    var sn = Math.sin(rad(s.t)), cs = s.sg * Math.cos(rad(s.t)), x = comp(s), h = row(T.n[0], BL, s.R, 0, s.R * sn);
+    if (split) h += row(T.n[1], RD, s.L, 90 * s.sg, s.L * cs) + row(T.n[2], YE, s.C, -90 * s.sg, -s.C * cs);
+    else h += row(T.n[3], PU, x.m, x.p, s.X * cs);
+    $("tab2").innerHTML = h + row(T.n[4], GR, s.I, s.p, s.R * sn + s.X * cs);
+  }
+  function setMode(m) {
+    mode = m; var T = TX[m];
+    $("ttl2").textContent = T.ttl; $("desc2").innerHTML = T.desc;
+    $("head2").innerHTML = T.head.map(function (h) { return "<th>" + h + "</th>"; }).join("");
+    ["ir", "il", "ic"].forEach(function (k, i) { $(k + "n").textContent = T.n[i] + " の最大値"; });
+    $("splitn").textContent = T.n[1] + "（太い赤）と " + T.n[2] + "（細い黄）を分けて表示";
+    $("note2").innerHTML = "ωt を動かすと、変わるのは瞬時値だけ。最大値と位相は変わらない。<br>瞬時値は、どの時刻でも足せば" + T.n[4] + " になる。" + T.n[1] + " と " + T.n[2] + " は向きが逆で、瞬時値の符号も逆。足すと打ち消し合うので、合わせた最大値は差になる（15 " + T.u + " と 5 " + T.u + " なら 10 " + T.u + "）。";
+    $("m2").hidden = m !== "p"; $("m3").hidden = m !== "s";
+    [].forEach.call(document.querySelectorAll("[data-mode]"), function (b) { b.setAttribute("aria-pressed", b.dataset.mode === m); });
+    draw2();
   }
 
   /* ---------- 課題の判定 ---------- */
@@ -282,6 +326,17 @@
       ["<strong>i_L＋i_C の瞬時値が 0 A、合成 i の瞬時値が 0 A でない</strong>時刻を見つける", function (s) {
         if (!s.R || s.X === 0) return "i_R は 0 より大きく、i_L と i_C は違う大きさにする。";
         return near(s.X * Math.cos(rad(s.t)), 0) || "今の i_L＋i_C の瞬時値は " + num(-s.X * Math.cos(rad(s.t))) + " A。ωt を動かし、その矢印を水平にする。"; }]
+    ] },
+    m3: { get: p2, list: [
+      ["v_R・v_L・v_C を<strong>どれも 0 にせず</strong>、v と i を<strong>同相</strong>にする（直列共振）", function (s) {
+        if (!s.R || !s.L || !s.C) return "0 V の電圧がある。3つとも 0 より大きくする。";
+        return s.X === 0 || "今、i は v に対して " + phaseText(-s.p) + "。v_L と v_C は逆向きなので、打ち消し合う大きさにする。"; }],
+      ["電流 i を、電源電圧 v より <strong>45°進ませる</strong>", function (s) {
+        if (!s.I) return "電圧が全部 0 V。";
+        return near(s.p, -45) || (near(s.p, 45) ? "角度は合っているが、逆。緑の v が i より進んでいるので、i は遅れている。" : "今、i は v に対して " + phaseText(-s.p) + "。"); }],
+      ["<strong>v_L を 15 V、v_C を 0 V にする</strong>（RL直列）。そこから v_R だけを動かして、i の遅れを <strong>45°より小さく</strong>する", function (s) {
+        if (s.L !== 15 || s.C !== 0) return "v_L を 15 V、v_C を 0 V にする。動かしてよいのは v_R だけ。";
+        return s.p < 44.95 || "今、i は " + phaseText(-s.p) + "。L が同じでも、遅れの角度は一定ではない。v_L と v_R の比を変える。"; }]
     ] }
   };
   Object.keys(MISSIONS).forEach(function (k) {
@@ -298,20 +353,40 @@
   });
 
   function settle(k) { [].forEach.call($(k).querySelectorAll(".fb"), function (f) {
-    var ok = f.classList.contains("green"); f.textContent = ok ? "済（動かす前に達成）" : ""; }); }
+    var ok = f.classList.contains("green"); f.textContent = ok ? "✓ 達成済み（今の値の判定ではない）" : ""; }); }
 
   /* ---------- 3. 練習 ---------- */
   var rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
   var TRI = [[3, 4], [4, 3], [6, 8], [8, 6], [5, 12], [9, 12], [12, 9], [8, 15]];
-  function setup() { // 縦の差 X を先に決め、i_L と i_C を作る
-    var q = rnd(TRI), lag = Math.random() < 0.5, lo = rnd([2, 3, 4, 5]), X = lag ? q[1] : -q[1];
-    return { R: q[0], X: X, L: lag ? q[1] + lo : lo, C: lag ? lo : q[1] + lo, I: Math.hypot(q[0], q[1]), p: -Math.atan2(X, q[0]) * 180 / Math.PI, lag: lag };
+  function setup(sg) { // 縦の差 X を先に決め、L と C の値を作る。lag は「電流が電圧より遅れる」
+    var q = rnd(TRI), lag = Math.random() < 0.5, lo = rnd([2, 3, 4, 5]);
+    var s = make(0, q[0], lag ? q[1] + lo : lo, lag ? lo : q[1] + lo, sg); s.lag = lag; return s;
+  }
+  // 誤答の値を1つは両方の向きで出す（正解の値だけが2回出ると、解かずに当たるため）。vals: [値, 理由]、fmt(値, 向き)
+  function pairs(vals, fmt, d, o) {
+    var v = vals.slice().sort(function () { return Math.random() - 0.5; }), k = rnd([d, o]), also = "進みと遅れも逆。";
+    return [[fmt(v[0][0], d), v[0][1]], [fmt(v[0][0], o), v[0][1] + also], [fmt(v[1][0], k), v[1][1] + (k === o ? also : "")]].concat(
+      v.slice(2).map(function (x) { return [fmt(x[0], d), x[1]]; }));
   }
   function pack(kind, q, correct, cands, rest) { // 表示が同じ選択肢を除き、5択にする
     var seen = {}, out = [{ s: correct, ok: true }]; seen[correct] = 1;
     cands.forEach(function (c) { if (out.length < 5 && !seen[c[0]]) { seen[c[0]] = 1; out.push({ s: c[0], why: c[1] }); } });
     for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
     return { kind: kind, q: q, fig: rest.fig || null, ex: rest.ex, exFig: rest.exFig || null, ch: out, raw: rest.raw };
+  }
+  function sumQ(kind, sg) {
+    var s = setup(sg), ser = sg > 0, u = ser ? "V" : "A", N = ser ? ["v_R", "v_L", "v_C"] : ["i_R", "i_L", "i_C"], d = s.lag ? "遅れ" : "進み", o = s.lag ? "進み" : "遅れ", ax = Math.abs(s.X);
+    var f = function (v, k) { return num(v) + " " + u + "・" + k; }, LC = N[1] + " と " + N[2];
+    var c = [[f(s.I, o), "最大値は合っているが、進みと遅れが逆。" + (ser ? "v が i より進む＝i は v より遅れる。<strong>どちらから見た位相か</strong>を確かめる。" : LC + " の<strong>大きいほう</strong>が向きを決める。i_L は遅れ、i_C は進み。")]].concat(pairs([
+      [s.R + s.L + s.C, "3つの最大値をそのまま足している。最大になる時刻が違うので、向きのある矢印として足す。"],
+      [s.R + ax, LC + " の引き算はできている。残りの2本は<strong>直角</strong>なので、足し算ではなく三平方の定理で合成する。"],
+      [Math.hypot(s.R, s.L + s.C), LC + " の最大値を足している。2つは<strong>逆向き</strong>なので、引き算になる。"]], f, d, o), [[f(ax, d), N[0] + " を合成し忘れている。"]]);
+    var big = s.lag ? N[1] : N[2], dir = ser
+      ? (s.lag ? big + " が大きいので上向き。v が i より進む＝<strong>i は v より遅れ</strong>" : big + " が大きいので下向き。v が i より遅れる＝<strong>i は v より進み</strong>")
+      : (s.lag ? big + " が大きいので下向き＝遅れ" : big + " が大きいので上向き＝進み");
+    var given = N[0] + "＝" + s.R + " " + u + "、" + N[1] + "＝" + s.L + " " + u + "、" + N[2] + "＝" + s.C + " " + u + "。";
+    return pack(kind, (ser ? "RLC直列回路で、各電圧の<strong>最大値</strong>は " + given + "電源電圧 v の<strong>最大値</strong>と、<strong>電流 i が v に対して</strong>進みか遅れかは？" : "RLC並列回路で、各電流の<strong>最大値</strong>は " + given + "合成電流 i の<strong>最大値</strong>と、電圧に対して<strong>進みか遅れか</strong>は？") + "<br><span class='dim'>紙にベクトル図を描いてから選ぶ。</span>", f(s.I, d), c, { raw: s,
+      ex: "縦：" + LC + " は逆向きなので " + Math.max(s.L, s.C) + "−" + Math.min(s.L, s.C) + "＝" + ax + " " + u + "（" + dir + "）。横：" + N[0] + "＝" + s.R + " " + u + "。最大値は √(" + s.R + "²＋" + ax + "²)＝<strong>" + num(s.I) + " " + u + "</strong>。", exFig: scene2(s, false) });
   }
   var GEN = {
     phase: function () {
@@ -328,26 +403,35 @@
       var M = rnd([10, 20]), t = rnd([30, 90, 150, 180, 210, 270, 330]), v = M * Math.sin(rad(t)), u = " A";
       var W = "高さは「長さ×sin（水平からの角度）」。もう一度、水平線からの高さを読む。";
       var c = [[num(M) + u, "それは矢印の<strong>長さ＝最大値</strong>。聞かれているのは、今の<strong>高さ＝瞬時値</strong>。"], [num(-v) + u, "大きさは合っているが、符号が逆。水平線より上が＋、下が−。"],
-        [num(M * Math.cos(rad(t))) + u, "それは<strong>横</strong>の成分（cos）。瞬時値は<strong>縦</strong>の成分（sin）。"], [num(M / 2) + u, W], [num(-M / 2) + u, W], ["0 A", W], [num(-M) + u, W], [num(M * 0.8660254) + u, W]];
+        [num(-M) + u, "大きさは矢印の<strong>長さ＝最大値</strong>。聞かれているのは、今の<strong>高さ＝瞬時値</strong>。"],
+        [num(M * Math.cos(rad(t))) + u, "それは<strong>横</strong>の成分（cos）。瞬時値は<strong>縦</strong>の成分（sin）。"], [num(M / 2) + u, W], [num(-M / 2) + u, W], ["0 A", W], [num(M * 0.8660254) + u, W]];
       return pack("height", "電流 i ＝ " + M + " sin ωt を、長さ " + M + " の矢印で表しました。ωt＝" + t + "° のとき、i の<strong>瞬時値</strong>は？（小数第1位まで）", num(v) + u, c, { raw: { M: M, t: t },
         fig: { t: t, max: M, circle: M, waves: [], arrows: [{ m: M, p: 0, c: BL }], bare: true },
         ex: "瞬時値＝矢印の高さ＝" + M + "×sin " + t + "°＝<strong>" + num(v) + " A</strong>。長さ（最大値）は " + M + " A のまま変わらない。",
         exFig: { t: t, max: M, circle: M, waves: [{ m: M, p: 0, c: BL }], arrows: [{ m: M, p: 0, c: BL, link: true }] } });
     },
-    sum: function () {
-      var s = setup(), d = s.lag ? "遅れ" : "進み", o = s.lag ? "進み" : "遅れ", f = function (v, k) { return num(v) + " A・" + k; }, ax = Math.abs(s.X);
-      var bits = rnd([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1]]), also = "進みと遅れも逆。";
-      var c = [[f(s.I, o), "最大値は合っているが、進みと遅れが逆。i_L と i_C の<strong>大きいほう</strong>が向きを決める。i_L は遅れ、i_C は進み。"],
-        [f(s.R + s.L + s.C, bits[0] ? o : d), "3つの最大値をそのまま足している。最大になる時刻が違うので、向きのある矢印として足す。" + (bits[0] ? also : "")],
-        [f(s.R + ax, bits[1] ? o : d), "i_L と i_C の引き算はできている。残りの2本は<strong>直角</strong>なので、足し算ではなく三平方の定理で合成する。" + (bits[1] ? also : "")],
-        [f(Math.hypot(s.R, s.L + s.C), bits[2] ? o : d), "i_L と i_C の最大値を足している。2つは<strong>逆向き</strong>なので、引き算になる。" + (bits[2] ? also : "")], [f(ax, d), "i_R を合成し忘れている。"]];
-      s.t = 0;
-      return pack("sum", "RLC並列回路で、各電流の<strong>最大値</strong>は i_R＝" + s.R + " A、i_L＝" + s.L + " A、i_C＝" + s.C + " A。合成電流 i の<strong>最大値</strong>と、電圧に対して<strong>進みか遅れか</strong>は？<br><span class='dim'>紙にベクトル図を描いてから選ぶ。</span>", f(s.I, d), c, { raw: s,
-        ex: "縦：i_L と i_C は逆向きなので " + Math.max(s.L, s.C) + "−" + Math.min(s.L, s.C) + "＝" + ax + " A（" + (s.lag ? "i_L が大きいので下向き＝遅れ" : "i_C が大きいので上向き＝進み") + "）。横：i_R＝" + s.R + " A。最大値は √(" + s.R + "²＋" + ax + "²)＝<strong>" + num(s.I) + " A</strong>。",
-        exFig: scene2(s, false) });
+    sum: function () { return sumQ("sum", -1); },
+    ssum: function () { return sumQ("ssum", 1); },
+    ratio: function () {
+      var L = Math.random() < 0.5, d = L ? "遅れ" : "進み", o = L ? "進み" : "遅れ", el = L ? "コイル" : "コンデンサ", xn = L ? "X_L" : "X_C", sh = Math.random() < 0.25, deg = function (v, k) { return v + "° " + k; };
+      var a = rnd([30, 45, 60]), v = rnd({ 30: [[17.3, 10], [34.6, 20], [8.66, 5]], 45: [[10, 10], [5, 5], [20, 20]], 60: [[10, 17.3], [20, 34.6], [5, 8.66]] }[a]), R = v[0], X = v[1];
+      var rev = "角度は合っているが、進みと遅れが逆。L では電流が遅れ、C では電流が進む。";
+      var head = "抵抗 R＝" + R + " Ω と" + el + " " + xn + "＝" + X + " Ω の<strong>直列</strong>回路に、交流電圧を加えた。", s, c;
+      if (sh) {
+        s = make(0, 0, L ? X : 0, L ? 0 : X, 1); s.a = 90; s.lag = L;
+        c = [["90° " + o, rev], ["0°（同相）", "同相になるのは、抵抗だけが残るとき。短絡したのは R で、残っているのは" + el + "。"], [a + "° " + d, "それは短絡する前の角度。R が変わると、比が変わるので角度も変わる。"], [a + "° " + o, "角度は短絡する前のもので、進みと遅れも逆。R が変わると、角度も変わる。"]];
+        return pack("ratio", head + "ここで <strong>R を短絡した</strong>（R＝0 Ω）。電流の、電源電圧に対する位相は？", "90° " + d, c, { raw: s,
+          ex: "R＝0 なので、電源電圧はすべて" + el + "にかかる。残るのは" + el + "だけなので、電流は<strong>90° " + d + "</strong>。短絡する前は " + a + "° " + d + "だった。<strong>" + el + "だけ</strong>なら角度はいつも90°、<strong>R が入った回路全体</strong>の角度は R との比で変わる。", exFig: scene2(s, false) });
+      }
+      s = make(0, R, L ? X : 0, L ? 0 : X, 1); s.a = a; s.lag = L;
+      c = [[a + "° " + o, rev]].concat(pairs([[90, "90° になるのは、R が 0 のときだけ。" + el + "があっても、回路全体の角度は R との比で変わる。"]].concat(a === 45
+        ? [[30, "R と " + xn + " が等しいので、三角形の縦と横が同じ長さになる。"], [60, "R と " + xn + " が等しいので、三角形の縦と横が同じ長さになる。"]]
+        : [[90 - a, "R と X を逆に割っている。直列では tanθ＝X÷R。"], [45, "45° になるのは、R と " + xn + " が等しいとき。"]]), deg, d, o));
+      return pack("ratio", head + "電流の、電源電圧に対する位相は？（√3＝1.73 とする）<br><span class='dim'>紙に、横 R・縦 X の三角形を描いてから選ぶ。</span>", a + "° " + d, c, { raw: s,
+        ex: "直列では電流が共通なので、電圧の大きさの比は R：" + xn + "。tanθ＝" + xn + "/R＝" + X + "/" + R + (a === 45 ? "＝1" : a === 30 ? "＝1/√3" : "＝√3") + " なので、θ＝<strong>" + a + "°</strong>。" + (L ? "L があるので電流は遅れ。" : "C があるので電流は進み。"), exFig: scene2(s, false) });
     },
     inst: function () {
-      var s = setup(), t = rnd([0, 90, 180, 270]), v = s.R * Math.sin(rad(t)) - s.X * Math.cos(rad(t)), u = " A", hor = t % 180 === 0, x = -s.X * Math.cos(rad(t)), rr = s.R * Math.sin(rad(t));
+      var s = setup(-1), t = rnd([0, 90, 180, 270]), v = s.R * Math.sin(rad(t)) - s.X * Math.cos(rad(t)), u = " A", hor = t % 180 === 0, x = -s.X * Math.cos(rad(t)), rr = s.R * Math.sin(rad(t));
       var c = [[num(s.I * rnd([-1, 1])) + u, "その大きさは、合成 i の<strong>最大値</strong>。聞かれているのは、この時刻の<strong>瞬時値</strong>。"], [num(-v) + u, "大きさは合っているが、符号が逆。矢印が上向きなら＋、下向きなら−。"],
         [num(hor ? s.R : Math.abs(s.X)) + u, hor ? "i_R の最大値を答えている。この時刻の i_R の矢印は水平なので、瞬時値は 0 A。" : "i_L＋i_C の最大値を答えている。この時刻の i_L＋i_C の矢印は水平なので、瞬時値は 0 A。"],
         [num(hor ? -s.R : -Math.abs(s.X)) + u, "水平になっている矢印の長さを使っている。水平な矢印の瞬時値は 0 A。"], [num(s.R + Math.abs(s.X)) + u, "2本の矢印の長さを足している。この時刻に、片方の矢印は水平で高さが 0。"]];
@@ -357,12 +441,13 @@
         exFig: scene2(s, false) });
     }
   };
-  var NAMES = { phase: "波形から位相を読む", height: "矢印から瞬時値を読む", sum: "合成の最大値と位相", inst: "ある時刻の瞬時値" };
+  var NAMES = { phase: "波形から位相を読む", height: "矢印から瞬時値を読む", sum: "並列：合成の最大値と位相", inst: "並列：ある時刻の瞬時値", ssum: "直列：合成の最大値と位相", ratio: "直列：R と X から位相" };
+  var MIX = { mix: Object.keys(NAMES), mixp: ["sum", "inst"], mixs: ["ssum", "ratio"] };
   var score = {}, weight = {}, now = null;
   Object.keys(NAMES).forEach(function (k) { score[k] = [0, 0]; weight[k] = 1; });
   function pick() {
-    var v = $("kind").value; if (v !== "mix") return v;
-    var ks = Object.keys(NAMES), tot = ks.reduce(function (a, k) { return a + weight[k]; }, 0), r = Math.random() * tot;
+    var v = $("kind").value; if (!MIX[v]) return v;
+    var ks = MIX[v], tot = ks.reduce(function (a, k) { return a + weight[k]; }, 0), r = Math.random() * tot;
     for (var i = 0; i < ks.length; i++) { r -= weight[ks[i]]; if (r < 0) return ks[i]; }
     return ks[0];
   }
@@ -390,9 +475,9 @@
     score[k][1]++; if (c.ok) score[k][0]++;
     weight[k] = c.ok ? Math.max(1, weight[k] / 2) : Math.min(4, weight[k] * 2);   // 間違えた種類を多めに出す
     now.ch.forEach(function (x, j) { bs[j].disabled = true; if (x.ok) bs[j].classList.add("ok"); else if (j === i) bs[j].classList.add("ng"); });
-    var sumLike = k === "sum" || k === "inst";
+    var ser = k === "ssum" || k === "ratio", sumLike = ser || k === "sum" || k === "inst";
     $("qans").innerHTML = '<p class="' + (c.ok ? "green" : "red") + '"><strong style="color:inherit">' + (c.ok ? "○ 正解" : "× 不正解") + "</strong></p>" + (c.ok ? "" : "<p>" + c.why + "</p>") + "<p>" + now.ex + '</p><div class="fig">' + svg(now.exFig, "解説の図") + "</div>" +
-      (sumLike ? '<p class="dim small">青：i_R　紫：i_L＋i_C　緑：合成 i' + (k === "sum" ? "（ωt＝0° の図）" : "") + "</p>" : "");
+      (sumLike ? '<p class="dim small">' + (ser ? "青：v_R　紫：v_L＋v_C　緑：電源 v　灰色の点線：電流 i（基準）" : "青：i_R　紫：i_L＋i_C　緑：合成 i　灰色の点線：電圧 e（基準）") + (k === "inst" ? "" : "（ωt＝0° の図）") + "</p>" : "");
     $("next").hidden = false; board();
   }
 
@@ -408,7 +493,8 @@
   $("play2").addEventListener("click", function () { play(this, $("t2"), draw2); });
   $("t1").addEventListener("input", function () { stop(); draw1(); }); $("p1").addEventListener("input", draw1);
   ["t1", "p1"].forEach(function (i) { $(i).addEventListener("input", function () { settle("m1"); }); });
-  ["t2", "ir", "il", "ic"].forEach(function (i) { $(i).addEventListener("input", function () { settle("m2"); }); });
+  ["t2", "ir", "il", "ic"].forEach(function (i) { $(i).addEventListener("input", function () { settle(mode === "s" ? "m3" : "m2"); }); });
+  [].forEach.call(document.querySelectorAll("[data-mode]"), function (b) { b.addEventListener("click", function () { settle("m2"); settle("m3"); setMode(b.dataset.mode); }); });
   $("t2").addEventListener("input", function () { stop(); draw2(); });
   ["ir", "il", "ic", "split"].forEach(function (i) { $(i).addEventListener("input", draw2); });
   $("next").addEventListener("click", next); $("kind").addEventListener("change", next);
@@ -417,9 +503,10 @@
     b.addEventListener("click", function () {
       stop();
       tabs.forEach(function (x) { var on = x === b; x.setAttribute("aria-selected", on); $(x.dataset.tab).hidden = !on; });
+      $("basics").hidden = b.dataset.tab === "tab-c";   // 練習中はヒントになるので隠す
     });
   });
-  draw1(); draw2(); board(); next();
+  draw1(); setMode("p"); board(); next();
   window.isouTool = { gen: GEN };   // 検査用
 })();
 </script>
