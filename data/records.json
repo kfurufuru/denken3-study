@@ -888,5 +888,27 @@
     "confidence_pre": null,
     "error_tag": "該当なし",
     "self_summary": ""
+  },
+  {
+    "theme_id": "sansou-kouryu",
+    "theme": "三相交流",
+    "subject": "理論",
+    "date": "2027-01-01",
+    "result": "ng",
+    "attempt": 4,
+    "next_review": "SR2",
+    "memo": "理論H26問16(b) 267μFと回答(正796)。ωL=2/3Ωの逆数漏れと、負の答えの見逃し。直した後もΔ結線のCをY換算せず2400μF。(a)は正解",
+    "patch": "1相分の式に入るCはY換算値(3C)。Δ結線なら最初から3ωCと書く。検算は3ωC×線間電圧²が必要な無効電力と合うか",
+    "L1": "VEC",
+    "L2": "CALC",
+    "phase": "A",
+    "ease_factor": 2.2,
+    "interval_days": 2,
+    "fsrs_stability": 1.9277,
+    "fsrs_difficulty": 8.5621,
+    "recall_test_due": null,
+    "confidence_pre": null,
+    "error_tag": "未分類",
+    "self_summary": ""
   }
 ]
